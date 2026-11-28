@@ -8,6 +8,7 @@
         "dialogBox": {
           "text": "原来如此，你就是那个新来的吧。"
         },
+        "bgm": "skyfootspa:bgm.dialogue",
         "portrait": [
           {
             "id": "yuugi",
@@ -128,6 +129,7 @@
         "dialogBox": {
           "text": "都说人不可貌相，原来洗脚也是。虽然看起来完全不如我们的温泉，但实际体验下来丝毫也不逊色。没想到洗浴行业竟然能采取这种服务方式。"
         },
+        "bgm": "skyfootspa:bgm.dialogue",
         "portrait": [
           {
             "id": "yuugi_impressed",

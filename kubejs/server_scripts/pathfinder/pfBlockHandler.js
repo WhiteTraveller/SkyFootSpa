@@ -26,6 +26,18 @@ BlockEvents.rightClicked("kubejs:pathfinder_block", event => {
     let blockPos = event.block.pos
     let level = event.level
 
+    // 手持地狱通行证：右键（含 Shift）一律走解锁交互，优先于开店/关店/配置界面。
+    // 注意：event.cancel() 会抛 EventExit 立即终止整个处理器，必须放在最后调用。
+    let passHand = player.getMainHandItem()
+    let passHandId = passHand && passHand.id ? '' + passHand.id : ''
+    if (global.HELL_PASS_ITEM && passHandId === global.HELL_PASS_ITEM.id) {
+        if (global.pfOldHellTravel) {
+            global.pfOldHellTravel.pfUnlock(player, level, blockPos)
+        }
+        event.cancel()
+        return
+    }
+
     // Shift+右键只打开配置界面（真实容器 Screen），不触发开店/关店流程。
     if (player.isCrouching()) {
         let ApricityUIPathfinder = Java.loadClass("com.sighs.apricityui.ApricityUI")
@@ -53,8 +65,8 @@ BlockEvents.rightClicked("kubejs:pathfinder_block", event => {
         ApricityUIPathfinder.menu(player, "kubejs/pathfinder_config.html").bind(function (binding) {
             binding.blockEntity(blockPos, PF_CONFIG_INVENTORY_SIZE).player()
         })
-        event.cancel()
         console.log("[PF] 打开开店方块配置界面, 坐标=" + cfgX + "," + cfgY + "," + cfgZ)
+        event.cancel()
         return
     }
     // 预约凭证检测：手持 voucher_* 时走凭证分支（无视昼夜）

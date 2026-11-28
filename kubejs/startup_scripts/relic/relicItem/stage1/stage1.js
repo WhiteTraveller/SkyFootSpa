@@ -105,6 +105,7 @@ global.relicRegister.register(function(relic) {
 })
 
 // ==================== 位置 🟣 ×2（可合成，需相邻空位） ====================
+// 引导网格仅判定格标红（该格被占用则不生效），其余格无色、保留默认底色
 
 // 5. 留白 — 满意度+1；其上方相邻槽位必须为空，否则不生效
 global.relicRegister.register(function(relic) {
@@ -115,6 +116,13 @@ global.relicRegister.register(function(relic) {
         .setSpecialDescription(Text.gray("仅当").append(Text.yellow("上方相邻槽位为空")).append(Text.gray("时生效，否则无效果")))
         .setStory("留白型芯片：上方留出一格空白，心境才得以舒展，顾客也随之满意。")
         .setTags([])
+        .setGuideTexture([
+            Text.of("█"),
+            Text.of("█").append(Text.of(" █")).append(Text.red(" █")),
+            Text.of("█"),
+            Text.of("█"),
+            Text.of("█"),
+        ])
         .setRarity(global.raritys.rare)
         .setOnLoad(function(player, i) {
             if (!player || !player.persistentData) return
@@ -136,6 +144,13 @@ global.relicRegister.register(function(relic) {
         .setSpecialDescription(Text.gray("仅当").append(Text.yellow("下方相邻槽位为空")).append(Text.gray("时生效，否则无效果")))
         .setStory("余地型芯片：下方留有一格余地，财路才转得开，小费自然多上一分。")
         .setTags([])
+        .setGuideTexture([
+            Text.of("█"),
+            Text.of("█"),
+            Text.of("█"),
+            Text.of("█").append(Text.of(" █")).append(Text.red(" █")),
+            Text.of("█"),
+        ])
         .setRarity(global.raritys.rare)
         .setOnLoad(function(player, i) {
             if (!player || !player.persistentData) return

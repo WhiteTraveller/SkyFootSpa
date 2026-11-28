@@ -8,6 +8,7 @@
         "dialogBox": {
           "text": "又过一天……怎么有股异味，店里应该没留什么会发臭的东西。"
         },
+        "bgm": "skyfootspa:bgm.dialogue",
         "portrait": []
       },
       {
@@ -143,6 +144,7 @@
         "dialogBox": {
           "text": "所以……这到底是……什么情况……"
         },
+        "bgm": "skyfootspa:bgm.dialogue",
         "portrait": [
           {
             "id": "rin_tired",
@@ -233,6 +235,7 @@
         "dialogBox": {
           "text": "开了旧地狱分店后生意确实挺红火的，但为什么从这些旧地狱的鬼族脚上能搓出来一种黑色不明液体，而在幻想乡分店就压根不会出现这种情况？而且这种液体还带着股淡淡的油气味，难道是因为鬼族体质特殊而我的工艺不适合吗！"
         },
+        "bgm": "skyfootspa:bgm.dialogue",
         "portrait": [
           {
             "id": "rin_cheer",

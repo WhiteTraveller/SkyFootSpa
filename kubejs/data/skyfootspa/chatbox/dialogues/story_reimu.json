@@ -9,6 +9,7 @@
           "text": "你就是这家店的店长吧。"
         },
         "sound": "skyfootspa:voice.reimu.hum",
+        "bgm": "skyfootspa:bgm.dialogue",
         "portrait": [
           {
             "id": "reimu",
@@ -223,6 +224,7 @@
           "text": "你过关了。"
         },
         "sound": "skyfootspa:voice.reimu.hum",
+        "bgm": "skyfootspa:bgm.dialogue",
         "portrait": [
           {
             "id": "reimu",

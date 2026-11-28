@@ -69,6 +69,16 @@
       font-size: 14px;
       text-align: center;
     }
+    /* 旧地狱往返按钮：文案随维度切换（进入旧地狱/返回主世界） */
+    #oldHellBtn {
+      margin: 8px auto 0;
+      width: max-content;
+      padding: 7px 12px;
+      background: rgba(140, 30, 50, 0.9);
+      color: #ffffff;
+      font-size: 14px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -83,6 +93,8 @@
     <div id="rareAffBtn">★ 稀客好感度</div>
     <!-- 人物图鉴：点击后打开角色立绘图鉴界面 -->
     <div id="galleryBtn">📖 人物图鉴</div>
+    <!-- 旧地狱往返：主世界=进入旧地狱（需通行证解锁），旧地狱=返回主世界；方向由服务端校验 -->
+    <div id="oldHellBtn">进入旧地狱</div>
   </div>
 
   <script>
@@ -103,6 +115,25 @@
           try {
             var player = McClientRare.getInstance().player;
             if (player) player.sendData("pf_character_gallery_open", {});
+          } catch (e) {}
+        });
+      }
+      var hBtn = document.getElementById("oldHellBtn");
+      if (hBtn) {
+        // 维度检测只用于切换文案；失败时保留默认"进入旧地狱"，
+        // 实际方向由服务端按配置方块所在维度校验，绝不因检测失败隐藏按钮。
+        // mc.level 属性写法与 phone.html 一致（.level() 方法调用在页面脚本里会抛错）。
+        try {
+          var mc = McClientRare.getInstance();
+          var dimStr = mc && mc.level ? "" + mc.level.getDimension() : "";
+          if (dimStr.indexOf("marguerite:old_hell") >= 0) {
+            hBtn.textContent = "返回主世界";
+          }
+        } catch (e) {}
+        hBtn.addEventListener("click", function () {
+          try {
+            var player = McClientRare.getInstance().player;
+            if (player) player.sendData("pf_old_hell_travel", {});
           } catch (e) {}
         });
       }

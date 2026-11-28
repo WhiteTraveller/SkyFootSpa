@@ -94,5 +94,6 @@
   "voice.alice.chapter1.015": {"sounds": [{"name": "skyfootspa:voice/alice/chapter1/015_alice", "stream": true}]},
   "voice.alice.hum": {"sounds": [{"name": "skyfootspa:voice/alice/hum/0"}, {"name": "skyfootspa:voice/alice/hum/1"}, {"name": "skyfootspa:voice/alice/hum/2"}, {"name": "skyfootspa:voice/alice/hum/3"}]},
   "voice.nitori.hum": {"sounds": [{"name": "skyfootspa:voice/nitori/hum/0"}, {"name": "skyfootspa:voice/nitori/hum/1"}, {"name": "skyfootspa:voice/nitori/hum/2"}, {"name": "skyfootspa:voice/nitori/hum/3"}]},
-  "voice.reimu.hum": {"sounds": [{"name": "skyfootspa:voice/reimu/hum/0"}, {"name": "skyfootspa:voice/reimu/hum/1"}, {"name": "skyfootspa:voice/reimu/hum/2"}, {"name": "skyfootspa:voice/reimu/hum/3"}]}
+  "voice.reimu.hum": {"sounds": [{"name": "skyfootspa:voice/reimu/hum/0"}, {"name": "skyfootspa:voice/reimu/hum/1"}, {"name": "skyfootspa:voice/reimu/hum/2"}, {"name": "skyfootspa:voice/reimu/hum/3"}]},
+  "bgm.dialogue": {"sounds": [{"name": "skyfootspa:sound_music/dialogue", "stream": true}]}
 }

@@ -9,6 +9,7 @@
           "text": "喂喂喂，清醒了吗？能听见我说话吗？"
         },
         "sound": "skyfootspa:voice.alice.hum",
+        "bgm": "skyfootspa:bgm.dialogue",
         "portrait": [
           {
             "id": "alice_confuse",
@@ -1037,6 +1038,7 @@
           "text": "你比我想象的要熟练多了。"
         },
         "sound": "skyfootspa:voice.alice.hum",
+        "bgm": "skyfootspa:bgm.dialogue",
         "portrait": [
           {
             "id": "alice_grin",
@@ -1261,6 +1263,7 @@
           "text": "生意很红火嘛，没想到这么短时间内就能把店做的这么大。"
         },
         "sound": "skyfootspa:voice.alice.hum",
+        "bgm": "skyfootspa:bgm.dialogue",
         "portrait": [
           {
             "id": "alice_grin",
@@ -1322,6 +1325,7 @@
           "text": "我刚进店时就觉得你能过关，现在看来果然没错。让你来经营这家店真是明智的决定。"
         },
         "sound": "skyfootspa:voice.alice.hum",
+        "bgm": "skyfootspa:bgm.dialogue",
         "portrait": [
           {
             "id": "alice_grin",

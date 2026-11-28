@@ -9,6 +9,7 @@
           "text": "喂喂，小兄弟。"
         },
         "sound": "skyfootspa:voice.nitori.hum",
+        "bgm": "skyfootspa:bgm.dialogue",
         "portrait": [
           {
             "id": "hchq_1",
@@ -305,6 +306,7 @@
           "text": "小兄弟你的手艺确实不错嘛。"
         },
         "sound": "skyfootspa:voice.nitori.hum",
+        "bgm": "skyfootspa:bgm.dialogue",
         "portrait": [
           {
             "id": "hchq_think_2",

@@ -76,6 +76,29 @@ NetworkEvents.dataReceived('pf_character_gallery_open', event => {
     console.log('[PF-CONFIG-UI] 打开人物图鉴')
 })
 
+// "进入旧地狱/返回主世界"按钮：按配置方块所在维度决定方向，
+// 通行证校验、传送、结构放置与往返绑定全部在 pfOldHellTravel 模块完成
+NetworkEvents.dataReceived('pf_old_hell_travel', event => {
+    let player = event.player
+    if (!player) return
+    if (!global.pfOldHellTravel || !global.pfShopManager) {
+        player.tell('§c[旧地狱] 传送模块未加载')
+        return
+    }
+    let level = player.getLevel()
+    let dim = '' + player.persistentData.getString('pfCfgDim')
+    if (!dim || dim.length === 0) dim = global.pfShopManager.pfDimId(level)
+    let x = player.persistentData.getInt('pfCfgX')
+    let y = player.persistentData.getInt('pfCfgY')
+    let z = player.persistentData.getInt('pfCfgZ')
+    let be = global.pfShopManager.pfShopGetBE(level, x, y, z)
+    if (!be) {
+        player.tell('§c[旧地狱] 未找到寻路方块实体')
+        return
+    }
+    global.pfOldHellTravel.pfTravel(player, level, be, dim, x, y, z)
+})
+
 // 图鉴对话跳转：客户端点击对话条目后发送 chatbox 命令，服务端执行
 NetworkEvents.dataReceived('pf_gallery_play_dialogue', event => {
     let player = event.player

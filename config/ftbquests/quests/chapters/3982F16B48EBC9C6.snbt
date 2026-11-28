@@ -74,8 +74,8 @@
 				type: "item"
 			}]
 			title: "魔力结晶"
-			x: 5.0d
-			y: -4.0d
+			x: 6.5d
+			y: -2.5d
 		}
 		{
 			dependencies: ["0FD9B77E961BFF01"]
@@ -86,24 +86,9 @@
 			]
 			id: "03C8DAD2E99EBB5C"
 			quest_enhance_disable_scroll_paging: false
+			quest_enhance_quest_background: "skyfootspa:textures/avatars/rin_calm.png"
 			shape: "square"
 			size: 2.0d
-			tasks: [{
-				id: "52F2E34B988EC032"
-				item: {
-					Count: 1
-					id: "touhou_little_maid:garage_kit"
-					tag: {
-						EntityInfo: {
-							IsYsmModel: 0b
-							MaidTaskDataMaps: { }
-							ModelId: "touhou_little_maid:kaenbyou_rin"
-							id: "touhou_little_maid:maid"
-						}
-					}
-				}
-				type: "item"
-			}]
 			x: -1.0d
 			y: -1.0d
 		}
@@ -342,8 +327,8 @@
 				item: "immersiveengineering:component_electronic_adv"
 				type: "item"
 			}]
-			x: 9.5d
-			y: -4.0d
+			x: 14.0d
+			y: -2.5d
 		}
 		{
 			dependencies: ["3181F1E618B84C49"]
@@ -361,7 +346,7 @@
 				item: "marguerite:slot_expander_mk2"
 				type: "item"
 			}]
-			x: 9.5d
+			x: 14.0d
 			y: -5.5d
 		}
 		{
@@ -372,24 +357,9 @@
 			]
 			id: "41D4231AC7906927"
 			quest_enhance_disable_scroll_paging: false
+			quest_enhance_quest_background: "skyfootspa:textures/avatars/yuugi.png"
 			shape: "square"
 			size: 2.0d
-			tasks: [{
-				id: "38049C0CBDAD5DA1"
-				item: {
-					Count: 1
-					id: "touhou_little_maid:garage_kit"
-					tag: {
-						EntityInfo: {
-							IsYsmModel: 0b
-							MaidTaskDataMaps: { }
-							ModelId: "touhou_little_maid:hoshiguma_yugi"
-							id: "touhou_little_maid:maid"
-						}
-					}
-				}
-				type: "item"
-			}]
 			x: -1.0d
 			y: 5.0d
 		}
@@ -418,7 +388,7 @@
 				type: "item"
 			}]
 			title: "芯的基石"
-			x: 8.0d
+			x: 9.5d
 			y: -4.0d
 		}
 		{
@@ -430,8 +400,8 @@
 				item: "ae2:certus_quartz_dust"
 				type: "item"
 			}]
-			x: 6.5d
-			y: -4.0d
+			x: 8.0d
+			y: -2.5d
 		}
 		{
 			dependencies: ["372CFF77E5A3F42F"]
@@ -442,7 +412,7 @@
 				item: "ae2:charger"
 				type: "item"
 			}]
-			x: 6.5d
+			x: 8.0d
 			y: -1.0d
 		}
 		{
@@ -457,7 +427,7 @@
 				item: "ae2:charged_certus_quartz_crystal"
 				type: "item"
 			}]
-			x: 8.0d
+			x: 11.0d
 			y: -2.5d
 		}
 		{
@@ -489,44 +459,8 @@
 				type: "item"
 			}]
 			title: "芯"
-			x: 6.5d
+			x: 9.5d
 			y: -2.5d
-		}
-		{
-			dependencies: ["44BB1AA5AB070678"]
-			id: "60A0871407A7EAE1"
-			quest_enhance_disable_scroll_paging: false
-			tasks: [{
-				id: "0DA4C4982EA661DF"
-				item: "marguerite:fascia_gun_head_jiaozhi"
-				type: "item"
-			}]
-			x: 8.0d
-			y: 2.0d
-		}
-		{
-			dependencies: ["44BB1AA5AB070678"]
-			id: "1D2476AEC56EB38D"
-			quest_enhance_disable_scroll_paging: false
-			tasks: [{
-				id: "5A88E6F924A8D38A"
-				item: "marguerite:fascia_gun_head_jiaozhang"
-				type: "item"
-			}]
-			x: 6.5d
-			y: 3.5d
-		}
-		{
-			dependencies: ["44BB1AA5AB070678"]
-			id: "4E4E890FBD120DBA"
-			quest_enhance_disable_scroll_paging: false
-			tasks: [{
-				id: "74951B651D7BCEFC"
-				item: "marguerite:fascia_gun_head_jiaoxin"
-				type: "item"
-			}]
-			x: 8.0d
-			y: 3.5d
 		}
 		{
 			dependencies: ["44BB1AA5AB070678"]
@@ -537,7 +471,7 @@
 				item: "marguerite:fascia_gun_head_jiaogen"
 				type: "item"
 			}]
-			x: 5.0d
+			x: 6.5d
 			y: 3.5d
 		}
 		{
@@ -587,7 +521,7 @@
 				item: "create_new_age:electrical_connector"
 				type: "item"
 			}]
-			x: 8.0d
+			x: 9.5d
 			y: -1.0d
 		}
 		{
@@ -610,8 +544,8 @@
 				item: "create_new_age:basic_energiser"
 				type: "item"
 			}]
-			x: 9.5d
-			y: -2.5d
+			x: 11.0d
+			y: 0.5d
 		}
 		{
 			dependencies: [
@@ -625,7 +559,7 @@
 				item: "create_new_age:overcharged_iron_wire"
 				type: "item"
 			}]
-			x: 9.5d
+			x: 11.0d
 			y: -1.0d
 		}
 		{
@@ -649,7 +583,7 @@
 				type: "item"
 			}]
 			title: "咖啡果"
-			x: 3.5d
+			x: 2.0d
 			y: 5.0d
 		}
 		{
@@ -673,7 +607,7 @@
 				type: "item"
 			}]
 			title: "取豆"
-			x: 3.5d
+			x: 2.0d
 			y: 6.5d
 		}
 		{
@@ -693,7 +627,7 @@
 				type: "item"
 			}]
 			title: "烘焙"
-			x: 5.0d
+			x: 3.5d
 			y: 5.0d
 		}
 		{
@@ -714,7 +648,7 @@
 			}]
 			title: "研磨"
 			x: 5.0d
-			y: 6.5d
+			y: 5.0d
 		}
 		{
 			dependencies: ["1E70A5FD17D68046"]
@@ -745,7 +679,7 @@
 				type: "item"
 			}]
 			title: "摩卡壶"
-			x: 6.5d
+			x: 8.0d
 			y: 5.0d
 		}
 		{
@@ -770,10 +704,13 @@
 			}]
 			title: "扎根灵土"
 			x: 2.0d
-			y: 5.0d
+			y: 8.0d
 		}
 		{
-			dependencies: ["51F3BFFB24ED080C"]
+			dependencies: [
+				"51F3BFFB24ED080C"
+				"1E70A5FD17D68046"
+			]
 			description: [
 				"§a配方§r：§b摩卡壶§r + §e咖啡粉§r + §f水瓶§r"
 				""
@@ -782,7 +719,6 @@
 				""
 				"§7一小杯浓缩，是一切花式咖啡的基底。§r"
 			]
-			hide_dependent_lines: true
 			id: "53B430DB5428E713"
 			quest_enhance_disable_scroll_paging: false
 			rewards: [{
@@ -798,11 +734,10 @@
 				type: "item"
 			}]
 			title: "意式浓缩"
-			x: 6.5d
+			x: 3.5d
 			y: 6.5d
 		}
 		{
-			dependencies: ["53B430DB5428E713"]
 			description: [
 				"§a配方§r：§b摩卡壶§r + §e意式浓缩§r + §f水瓶§r"
 				""
@@ -846,7 +781,7 @@
 				type: "item"
 			}]
 			title: "碗装奶油"
-			x: 8.0d
+			x: 6.5d
 			y: 5.0d
 		}
 		{
@@ -870,10 +805,11 @@
 				item: "youkaishomecoming:latte"
 				type: "item"
 			}]
-			x: 9.5d
-			y: 5.0d
+			x: 15.5d
+			y: 6.5d
 		}
 		{
+			dependencies: ["53B430DB5428E713"]
 			description: [
 				"§a配方§r：§b摩卡壶§r + §e意式浓缩§r + §f牛奶瓶§r + §f碗装奶油§r"
 				""
@@ -967,14 +903,11 @@
 				type: "item"
 			}]
 			title: "冰块"
-			x: 11.0d
+			x: 12.5d
 			y: 5.0d
 		}
 		{
-			dependencies: [
-				"53B430DB5428E713"
-				"1E70A5FD17D68046"
-			]
+			dependencies: ["53B430DB5428E713"]
 			description: [
 				"§a配方§r：§b摩卡壶§r + §e意式浓缩§r + §e咖啡粉§r"
 				""
@@ -995,7 +928,7 @@
 				type: "item"
 			}]
 			x: 5.0d
-			y: 8.0d
+			y: 6.5d
 		}
 		{
 			dependencies: ["53B430DB5428E713"]
@@ -1019,13 +952,10 @@
 				type: "item"
 			}]
 			x: 6.5d
-			y: 8.0d
+			y: 6.5d
 		}
 		{
-			dependencies: [
-				"53B430DB5428E713"
-				"1E70A5FD17D68046"
-			]
+			dependencies: ["53B430DB5428E713"]
 			description: [
 				"§a配方§r：§b摩卡壶§r + §e意式浓缩§r + §e咖啡粉§r + §f碗装奶油§r"
 				""
@@ -1045,8 +975,8 @@
 				item: "youkaishomecoming:con_panna"
 				type: "item"
 			}]
-			x: 3.5d
-			y: 8.0d
+			x: 14.0d
+			y: 6.5d
 		}
 		{
 			description: [
@@ -1082,7 +1012,7 @@
 				type: "checkmark"
 			}]
 			title: "稀客：古明地觉"
-			x: 8.0d
+			x: 5.0d
 			y: 8.0d
 		}
 		{
@@ -1119,7 +1049,7 @@
 				type: "checkmark"
 			}]
 			title: "稀客：火焰猫燐"
-			x: 9.5d
+			x: 11.0d
 			y: 8.0d
 		}
 		{
@@ -1157,17 +1087,132 @@
 				type: "checkmark"
 			}]
 			title: "稀客：灵乌路空"
-			x: 11.0d
+			x: 12.5d
 			y: 8.0d
 		}
 		{
-			id: "694CF210695D0137"
+			dependencies: ["0FD9B77E961BFF01"]
+			description: [
+				"§b火焰之猫燐§r——旧地狱的守灵猫。"
+				""
+				"完成她的来访后，解锁§5富魔洗脚水§r的魔力提炼线。"
+			]
+			id: "6FF4CBDA8A994EC9"
+			quest_enhance_disable_scroll_paging: false
+			quest_enhance_quest_background: "skyfootspa:textures/avatars/rin_shout.png"
+			shape: "square"
+			size: 2.0d
+			x: -1.0d
+			y: 2.0d
+		}
+		{
+			description: [
+				"§b星熊勇仪§r——旧地狱的鬼族，力大无穷。"
+				""
+				"旧地狱篇章的关键人物。"
+			]
+			id: "3C953860431E757D"
+			quest_enhance_disable_scroll_paging: false
+			quest_enhance_quest_background: "skyfootspa:textures/avatars/yuugi_open.png"
+			shape: "square"
+			size: 2.0d
+			x: -1.0d
+			y: 8.0d
+		}
+		{
+			dependencies: ["3181F1E618B84C49"]
+			id: "0521EEF1EED74B92"
 			quest_enhance_disable_scroll_paging: false
 			tasks: [{
-				id: "05B3891507ADEED5"
-				type: "checkmark"
+				id: "6C474D87068053E8"
+				item: "marguerite:lucid_chip_heel"
+				type: "item"
 			}]
-			x: 2.0d
+			x: 15.5d
+			y: -2.5d
+		}
+		{
+			dependencies: ["3181F1E618B84C49"]
+			id: "1AE0E75A899C1332"
+			quest_enhance_disable_scroll_paging: false
+			tasks: [{
+				id: "21A4EB0468764BA5"
+				item: "marguerite:relax_chip_center"
+				type: "item"
+			}]
+			x: 15.5d
+			y: -4.0d
+		}
+		{
+			dependencies: ["3181F1E618B84C49"]
+			id: "77C8AFF9C1FEA776"
+			quest_enhance_disable_scroll_paging: false
+			tasks: [{
+				id: "79AA1C0FA82E5231"
+				item: "marguerite:hermit_chip_all"
+				type: "item"
+			}]
+			x: 12.5d
+			y: -2.5d
+		}
+		{
+			dependencies: ["3181F1E618B84C49"]
+			id: "37037FA74AFDA8BB"
+			quest_enhance_disable_scroll_paging: false
+			tasks: [{
+				id: "6E03A3F1AD269D56"
+				item: "marguerite:spacious_chip_toe"
+				type: "item"
+			}]
+			x: 12.5d
+			y: -4.0d
+		}
+		{
+			dependencies: ["3181F1E618B84C49"]
+			id: "32E01A35B5AED4F9"
+			quest_enhance_disable_scroll_paging: false
+			tasks: [{
+				id: "249F4CDE66DE0D97"
+				item: "marguerite:airy_chip_all"
+				type: "item"
+			}]
+			x: 15.5d
+			y: -1.0d
+		}
+		{
+			dependencies: ["3181F1E618B84C49"]
+			id: "5FD64CCDB8CD3253"
+			quest_enhance_disable_scroll_paging: false
+			tasks: [{
+				id: "7964372006AE5B5C"
+				item: "marguerite:lofty_chip_center"
+				type: "item"
+			}]
+			x: 12.5d
+			y: -1.0d
+		}
+		{
+			dependencies: ["3181F1E618B84C49"]
+			id: "594DE85E57E427AF"
+			quest_enhance_disable_scroll_paging: false
+			tasks: [{
+				id: "0E09160EBCCCDFAC"
+				item: "marguerite:calm_chip_toe"
+				type: "item"
+			}]
+			x: 14.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["3181F1E618B84C49"]
+			id: "09541A19F4AAE588"
+			quest_enhance_disable_scroll_paging: false
+			tasks: [{
+				id: "6F24DD63F5140A48"
+				item: "marguerite:stretch_chip_sole"
+				type: "item"
+			}]
+			x: 14.0d
 			y: -4.0d
 		}
 	]

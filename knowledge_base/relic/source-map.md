@@ -15,7 +15,8 @@
 | 文件 | 职责 |
 | --- | --- |
 | `kubejs/startup_scripts/relic/relicItem/relicBackpackSpace.js` | 注册 `backpack_space_mk1..5` 镶板遗物和解锁规则。 |
-| `kubejs/startup_scripts/relic/relicItem/stage1/stage1.js` | 阶段 1 遗物定义（全局仅存的 6 个芯片）。 |
+| `kubejs/startup_scripts/relic/relicItem/stage1/stage1.js` | 阶段 1 遗物定义（6 个芯片：4 基础 + 2 位置）。 |
+| `kubejs/startup_scripts/relic/relicItem/stage2/stage2.js` | 阶段 2 遗物定义（8 个位置芯片：6 上下空 + 2 四方全空）。 |
 
 ## 背包服务端脚本
 

@@ -8,6 +8,7 @@
         "dialogBox": {
           "text": "噢噢噢噢，虽然早就有所耳闻，但亲眼见到还是让人惊讶，幻想乡现在竟然也有足浴店了！"
         },
+        "bgm": "skyfootspa:bgm.dialogue",
         "portrait": [
           {
             "id": "sanae",
@@ -230,6 +231,7 @@
         "dialogBox": {
           "text": "哇~没想到店长你的服务竟然比外界的那些顶尖足浴店都好，在幻想乡都能遇到这种从事现代服务业的高手，果然在幻想乡不能被常识所束缚。那我们的合作就这么愉快的决定了。"
         },
+        "bgm": "skyfootspa:bgm.dialogue",
         "portrait": [
           {
             "id": "sanae_smile",
