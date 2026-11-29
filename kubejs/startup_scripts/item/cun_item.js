@@ -16,6 +16,11 @@ StartupEvents.registry("item", event => {
             .maxStackSize(64)
             .tooltip("§7搓脚产物")
             .tooltip("§8四个皴可合成一个皴块")
+            .food(food => food
+                .hunger(1)
+                .saturation(0)
+                .effect("minecraft:nausea", 40, 0, 1)
+                .effect("minecraft:hunger", 60, 0, 1))
         try { builder.rarity("common") } catch (e) {}
         // 贴图路径：assets/marguerite/textures/item/cun.png（KubeJS 默认识别）
         console.log("[CUN] 已注册物品: marguerite:cun")

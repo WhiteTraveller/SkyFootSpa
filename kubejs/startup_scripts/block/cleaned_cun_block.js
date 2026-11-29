@@ -17,6 +17,11 @@ StartupEvents.registry("block", event => {
             .resistance(0.6)
             .requiresTool(false)
             .tagBlock("minecraft:mineable/shovel")
+            // 饱和度系数 0.25：原版实际恢复 = 饱食度 × 系数 × 2 = 4 × 0.25 × 2 = 2
+            .item(item => item.food(food => food
+                .hunger(4)
+                .saturation(0.25)
+                .effect("minecraft:hunger", 100, 0, 1)))
         // 贴图路径：assets/marguerite/textures/block/cleaned_cun_block.png
         console.log("[CUN] 已注册方块: marguerite:cleaned_cun_block")
     } catch (e) {
