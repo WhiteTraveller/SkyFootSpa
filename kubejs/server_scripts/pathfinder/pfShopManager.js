@@ -48,6 +48,11 @@ function pfShopGetIsOpen(be) {
 function pfShopSetIsOpen(be, isOpen) {
     if (!be) return
     be.persistentData.putInt("pfShopIsOpen", isOpen ? 1 : 0)
+    // persistentData 只在区块标脏后才会写盘，不标脏跨重启/区块卸载会丢开店状态
+    be.setChanged()
+    if (global.pfShopDisplay) {
+        global.pfShopDisplay.pfDisplayUpdate(be.getLevel(), be)
+    }
 }
 
 function pfShopGetTickCounter(be) {

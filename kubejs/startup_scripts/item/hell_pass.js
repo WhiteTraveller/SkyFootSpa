@@ -19,7 +19,7 @@ StartupEvents.registry("item", event => {
             .maxStackSize(16)
             .tooltip("§7右键主世界的寻路触发器，解锁该方块的旧地狱传送")
             .tooltip("§8解锁后 Shift 右键打开配置界面，点击「进入旧地狱」即可往返")
-            .texture("minecraft:item/paper")
+            .texture("marguerite:item/hell_pass")
         console.log("[HELL-PASS] 已注册物品: marguerite:hell_pass")
     } catch (e) {
         console.log("[HELL-PASS] 物品注册失败: " + e)

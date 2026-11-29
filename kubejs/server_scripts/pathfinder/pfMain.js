@@ -19,6 +19,11 @@ global.pathfinderTick = function (entity) {
         global.pfShopManager.pfShopTick(level, entity)
     }
     
+    // ---- 头顶开店状态显示：定时保证实体存在（丢失/被kill后自动重建） ----
+    if (global.pfShopDisplay && (currentTick % 40) === 0) {
+        global.pfShopDisplay.pfDisplayEnsure(level, entity)
+    }
+    
     // 收集所有实体
     let entities = global.pfMovement.pfCollectEntities(level, pos)
     let walkers = entities.walkers

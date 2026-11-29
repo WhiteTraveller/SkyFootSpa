@@ -2,6 +2,6 @@ minecraft:overworld
 dimdungeons:build_dimension
 minecraft:the_nether
 minecraft:the_end
-dimdungeons:dungeon_dimension
 marguerite:old_hell
+dimdungeons:dungeon_dimension
 ae2:spatial_storage

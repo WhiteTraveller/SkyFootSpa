@@ -87,10 +87,15 @@
 			id: "03C8DAD2E99EBB5C"
 			quest_enhance_disable_scroll_paging: false
 			quest_enhance_quest_background: "skyfootspa:textures/avatars/rin_calm.png"
+			rewards: [{
+				id: "57CEBDBE85D7881D"
+				item: "marguerite:hell_pass"
+				type: "item"
+			}]
 			shape: "square"
 			size: 2.0d
 			x: -1.0d
-			y: -1.0d
+			y: 2.0d
 		}
 		{
 			description: [
@@ -1103,7 +1108,7 @@
 			shape: "square"
 			size: 2.0d
 			x: -1.0d
-			y: 2.0d
+			y: -1.0d
 		}
 		{
 			description: [
