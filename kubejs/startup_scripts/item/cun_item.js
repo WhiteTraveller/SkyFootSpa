@@ -19,7 +19,7 @@ StartupEvents.registry("item", event => {
             .food(food => food
                 .hunger(1)
                 .saturation(0)
-                .effect("minecraft:nausea", 40, 0, 1)
+                .effect("minecraft:nausea", 200, 0, 1)
                 .effect("minecraft:hunger", 60, 0, 1))
         try { builder.rarity("common") } catch (e) {}
         // 贴图路径：assets/marguerite/textures/item/cun.png（KubeJS 默认识别）

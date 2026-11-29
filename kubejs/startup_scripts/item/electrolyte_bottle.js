@@ -19,7 +19,7 @@ StartupEvents.registry("item", event => {
             .maxStackSize(16)
             .tooltip("§7饮用恢复 §a750 §7体力值")
             .tooltip("§7无使用冷却")
-            .texture("minecraft:item/potion")
+            .texture("marguerite:item/electrolyte_bottle")
         try { builder.rarity("uncommon") } catch (e) { }
         console.log("[ELECTROLYTE] 已注册物品: marguerite:electrolyte_bottle (+750 体力, 无CD)")
     } catch (e) {

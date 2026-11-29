@@ -20,7 +20,7 @@ StartupEvents.registry("block", event => {
             .item(item => item.food(food => food
                 .hunger(4)
                 .saturation(0)
-                .effect("minecraft:nausea", 160, 0, 1)
+                .effect("minecraft:nausea", 200, 0, 1)
                 .effect("minecraft:hunger", 240, 0, 1)))
         // 贴图路径：assets/marguerite/textures/block/cun_block.png（KubeJS 默认识别）
         console.log("[CUN] 已注册方块: marguerite:cun_block")

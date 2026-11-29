@@ -603,7 +603,7 @@ function pfmServeOnce(maid, customer) {
         ' money+' + moneyGain + ' sat+' + actualSat)
 }
 
-// 顾客起床时调用：女仆那份硬币/星星在女仆脚下单独掉落
+// 顾客起床时调用：女仆那份硬币/高满意度信仰在女仆脚下单独掉落
 function pfmSettleMaidEarnings(entity, level, nbt) {
     let earnings = pfmReadEarnings(nbt)
     if (earnings.length === 0) return
@@ -626,9 +626,11 @@ function pfmSettleMaidEarnings(entity, level, nbt) {
         }
 
         let sat = Math.max(0, Math.floor(entry.sat || 0))
+        let customerCat = '' + entity.persistentData.getString('pfCustomerCategory')
+        let faithId = global.pfCustomerFaith[customerCat] || 'minecraft:nether_star'
         if (sat > 60) {
             let starCmd = 'summon item ' + dropX + ' ' + dropY + ' ' + dropZ +
-                ' {Item:{id:"minecraft:nether_star",Count:1b}}'
+                ' {Item:{id:"' + faithId + '",Count:1b}}'
             level.getServer().runCommandSilent(starCmd)
         }
 
@@ -642,7 +644,7 @@ function pfmSettleMaidEarnings(entity, level, nbt) {
                 owner.tell('§6女仆 ' + entry.name + ' §7本次服务赚取 §e' + money + '§6💰 §7(满意度 +' + sat + '%)')
             }
             if (sat > 60) {
-                owner.tell('§d✦ 女仆 ' + entry.name + ' §7服务满意度 ' + sat + '% ，获得下界之星 ×1')
+                owner.tell(Text.of('§d✦ 女仆 ' + entry.name + ' §7服务满意度 ' + sat + '% ，获得 ').append(Item.of(faithId).getHoverName()).append(' §7×1'))
             }
         }
         console.log('[PF-MAID] 独立结算 maid=' + entry.uuid + ' money=' + money +

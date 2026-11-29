@@ -12,7 +12,32 @@
 // 含油洗脚水：鬼族(oni)顾客泡脚产生的废水变体（第三章石油线）。
 // 剧情设定为鬼族当年在血池干活被"腌入味"、如今从脚上搓下的石油，
 // 经 CDG 分馏塔分馏出 洗脚水(1000mb) + 原油(100mb)，不并入通用废水桶 tag。
+//
+// 饮用：普通/富魔洗脚水桶配置了牛奶式 DRINK 动画（32 tick），
+// 右键启动使用动作见 server_scripts/stamina/foot_water_drink.js，
+// 喝完结算（反胃 III 10s；富魔额外 +300 体力）在下方 finishUsing 回调。
 // ============================================================
+
+let UseAnim = Java.loadClass('net.minecraft.world.item.UseAnim')
+let MobEffects = Java.loadClass('net.minecraft.world.effect.MobEffects')
+let MobEffectInstance = Java.loadClass('net.minecraft.world.effect.MobEffectInstance')
+let ItemUtils = Java.loadClass('net.minecraft.world.item.ItemUtils')
+let PlayerClass = Java.loadClass('net.minecraft.world.entity.player.Player')
+
+// 喝完结算（双端执行，效果仅服务端）；返还空桶同原版牛奶
+function footWaterDrinkFinish(stack, level, entity, isFuma) {
+    if (!level.isClientSide()) {
+        entity.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 2))
+        if (isFuma && typeof global.pfRestoreStamina === 'function') {
+            global.pfRestoreStamina(entity, 300)
+        }
+    }
+    if (entity instanceof PlayerClass) {
+        return ItemUtils.createFilledResult(stack, entity, Item.of('minecraft:bucket'))
+    }
+    stack.shrink(1)
+    return stack
+}
 
 StartupEvents.registry("fluid", event => {
     // --- 普通洗脚水（人类/神明顾客产出） ---
@@ -24,6 +49,12 @@ StartupEvents.registry("fluid", event => {
             .stillTexture('minecraft:block/water_still')
             .flowingTexture('minecraft:block/water_flow')
         try { builder.textColor(0x6B4A2E) } catch (e) { }
+        builder.bucketItem
+            .useAnimation(UseAnim.DRINK)
+            .useDuration(function (stack) { return 32 })
+            .finishUsing(function (stack, level, entity) {
+                return footWaterDrinkFinish(stack, level, entity, false)
+            })
         console.log('[USED-FOOT-WATER] 已注册流体 kubejs:foot_water')
     } catch (e) {
         console.log('[USED-FOOT-WATER] 注册失败: ' + e)
@@ -38,6 +69,12 @@ StartupEvents.registry("fluid", event => {
             .stillTexture('minecraft:block/water_still')
             .flowingTexture('minecraft:block/water_flow')
         try { builder.textColor(0x7B2D8B) } catch (e) { }
+        builder.bucketItem
+            .useAnimation(UseAnim.DRINK)
+            .useDuration(function (stack) { return 32 })
+            .finishUsing(function (stack, level, entity) {
+                return footWaterDrinkFinish(stack, level, entity, true)
+            })
         console.log('[USED-FOOT-WATER] 已注册流体 kubejs:fuma_foot_water')
     } catch (e) {
         console.log('[USED-FOOT-WATER] 富魔洗脚水注册失败: ' + e)

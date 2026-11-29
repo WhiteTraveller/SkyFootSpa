@@ -78,22 +78,30 @@
 			y: -2.5d
 		}
 		{
-			dependencies: ["0FD9B77E961BFF01"]
+			dependencies: ["6FF4CBDA8A994EC9"]
 			description: [
 				"§b火焰之猫燐§r——旧地狱的守灵猫。"
 				""
 				"完成她的来访后，解锁§5富魔洗脚水§r的魔力提炼线。"
 			]
+			icon_scale: 0.0d
 			id: "03C8DAD2E99EBB5C"
 			quest_enhance_disable_scroll_paging: false
 			quest_enhance_quest_background: "skyfootspa:textures/avatars/rin_calm.png"
 			rewards: [{
-				id: "57CEBDBE85D7881D"
-				item: "marguerite:hell_pass"
-				type: "item"
+				command: "/chatbox skip skyfootspa:story_rin ch2_rin_boss"
+				id: "03BC2852EC71D846"
+				type: "command"
 			}]
 			shape: "square"
 			size: 2.0d
+			tasks: [{
+				advancement: "marguerite:boss_challenge/boss_rin"
+				criterion: ""
+				id: "7DFC128B177E2604"
+				type: "advancement"
+			}]
+			title: "火焰猫燐的考核"
 			x: -1.0d
 			y: 2.0d
 		}
@@ -355,6 +363,7 @@
 			y: -5.5d
 		}
 		{
+			dependencies: ["03C8DAD2E99EBB5C"]
 			description: [
 				"§b星熊勇仪§r——旧地狱的鬼族，力大无穷。"
 				""
@@ -363,8 +372,21 @@
 			id: "41D4231AC7906927"
 			quest_enhance_disable_scroll_paging: false
 			quest_enhance_quest_background: "skyfootspa:textures/avatars/yuugi.png"
+			rewards: [
+				{
+					id: "5747792AC321E7C2"
+					item: "marguerite:boss_seal_yuugi"
+					type: "item"
+				}
+				{
+					command: "/chatbox skip skyfootspa:story_yuugi ch2_yuugi"
+					id: "7CE05A03554A3B92"
+					type: "command"
+				}
+			]
 			shape: "square"
 			size: 2.0d
+			title: "星熊勇仪的来访"
 			x: -1.0d
 			y: 5.0d
 		}
@@ -1096,21 +1118,45 @@
 			y: 8.0d
 		}
 		{
-			dependencies: ["0FD9B77E961BFF01"]
+			dependencies: ["5C907BF8E919B8F2"]
 			description: [
 				"§b火焰之猫燐§r——旧地狱的守灵猫。"
 				""
 				"完成她的来访后，解锁§5富魔洗脚水§r的魔力提炼线。"
 			]
+			icon_scale: 0.0d
 			id: "6FF4CBDA8A994EC9"
 			quest_enhance_disable_scroll_paging: false
 			quest_enhance_quest_background: "skyfootspa:textures/avatars/rin_shout.png"
+			rewards: [
+				{
+					id: "7A569A707B6671DD"
+					item: "marguerite:boss_seal_rin"
+					type: "item"
+				}
+				{
+					id: "23A4536C83D74E0D"
+					item: "marguerite:hell_pass"
+					type: "item"
+				}
+				{
+					command: "/chatbox skip skyfootspa:story_rin ch2_rin"
+					id: "024EF81E5E40FADD"
+					type: "command"
+				}
+			]
 			shape: "square"
 			size: 2.0d
+			tasks: [{
+				id: "5B8CA0526CAA8C0C"
+				type: "checkmark"
+			}]
+			title: "火焰猫燐的来访"
 			x: -1.0d
 			y: -1.0d
 		}
 		{
+			dependencies: ["41D4231AC7906927"]
 			description: [
 				"§b星熊勇仪§r——旧地狱的鬼族，力大无穷。"
 				""
@@ -1119,8 +1165,14 @@
 			id: "3C953860431E757D"
 			quest_enhance_disable_scroll_paging: false
 			quest_enhance_quest_background: "skyfootspa:textures/avatars/yuugi_open.png"
+			rewards: [{
+				command: "/chatbox skip skyfootspa:story_yuugi ch2_yuugi_boss"
+				id: "2ACB6736851201BC"
+				type: "command"
+			}]
 			shape: "square"
 			size: 2.0d
+			title: "星熊勇仪的考核"
 			x: -1.0d
 			y: 8.0d
 		}

@@ -306,14 +306,15 @@ global.pfShouldWakeUp = function (entity, level, bedPos, sleepDuration) {
                 }
             }
 
-            // 高满意度奖励：玩家服务部分满意度 > 60 时额外掉落一个下界之星
+            // 高满意度奖励：玩家服务部分满意度 > 60 时掉落对应顾客信仰（未映射类别仍落下界之星）
             if (playerSat > 60) {
                 let sx = entity.x
                 let sy = (entity.y + 1)
                 let sz = entity.z
-                let starCmd = 'summon item ' + sx + ' ' + sy + ' ' + sz + ' {Item:{id:"minecraft:nether_star",Count:1b}}'
+                let dropId = global.pfCustomerFaith[customerCategory] || 'minecraft:nether_star'
+                let starCmd = 'summon item ' + sx + ' ' + sy + ' ' + sz + ' {Item:{id:"' + dropId + '",Count:1b}}'
                 level.getServer().runCommandSilent(starCmd)
-                console.log('[SLEEP-JS] 高满意度奖励: 掉落 1 个下界之星 (playerSat=' + playerSat + ')')
+                console.log('[SLEEP-JS] 高满意度奖励: 掉落 1 个 ' + dropId + ' (playerSat=' + playerSat + ')')
 
                 // 从实体手持物品 NBT 读取"操作玩家 UUID"，回查对应玩家
                 let actionPlayer = null
@@ -329,7 +330,7 @@ global.pfShouldWakeUp = function (entity, level, bedPos, sleepDuration) {
                     }
                 }
                 if (actionPlayer) {
-                    actionPlayer.tell('§d✦ 玩家服务部分获得下界之星 ×1 §7(玩家满意度 ' + playerSat + '%)')
+                    actionPlayer.tell(Text.of('§d✦ 玩家服务部分获得 ').append(Item.of(dropId).getHoverName()).append(' §7×1 (玩家满意度 ' + playerSat + '%)'))
                 } else {
                     console.log('[SLEEP-JS] 未找到操作玩家，UUID=' + actionUuid)
                 }
