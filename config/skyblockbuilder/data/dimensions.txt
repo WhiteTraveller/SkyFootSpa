@@ -1,7 +1,9 @@
 minecraft:overworld
-dimdungeons:build_dimension
-minecraft:the_nether
-minecraft:the_end
 marguerite:old_hell
+minecraft:the_end
+minecraft:the_nether
+gensokyolegacy:gap
+dimdungeons:build_dimension
+gensokyolegacy:gensokyo
 dimdungeons:dungeon_dimension
 ae2:spatial_storage

@@ -1,4 +1,11 @@
 ae2:meteorite
+gensokyolegacy:alice_house
+gensokyolegacy:cirno_nest
+gensokyolegacy:hakurei_shrine
+gensokyolegacy:marisa_house
+gensokyolegacy:morichika_shop
+gensokyolegacy:myouren_temple
+gensokyolegacy:small_graveyard
 lemoned:lemon_farm
 minecraft:ancient_city
 minecraft:bastion_remnant
