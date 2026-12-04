@@ -34,7 +34,7 @@
 			}]
 			title: "黄铜锭"
 			x: 14.0d
-			y: -9.5d
+			y: -11.0d
 		}
 		{
 			dependencies: ["7B3A5D9E2F1C8200"]
@@ -59,10 +59,10 @@
 			}]
 			title: "黄铜板"
 			x: 14.0d
-			y: -8.0d
+			y: -9.5d
 		}
 		{
-			dependencies: ["494196DBF4AA9FCE"]
+			dependencies: ["5ED77EFD07CEB3D1"]
 			description: [
 				"「皴」就是从顾客脚上搓下来的老化角质。先别急着扔，攒起来还能筛出矿物。"
 				""
@@ -86,8 +86,8 @@
 				type: "item"
 			}]
 			title: "意外的副产物"
-			x: 5.0d
-			y: -5.0d
+			x: 2.5d
+			y: -8.0d
 		}
 		{
 			dependencies: ["017E1DD7A9182B70"]
@@ -111,8 +111,8 @@
 				type: "item"
 			}]
 			title: "合成皴块"
-			x: 5.0d
-			y: -6.5d
+			x: 4.5d
+			y: -8.0d
 		}
 		{
 			dependencies: [
@@ -163,7 +163,7 @@
 				type: "item"
 			}]
 			title: "筛矿工具"
-			x: 5.0d
+			x: 6.0d
 			y: -8.0d
 		}
 		{
@@ -204,8 +204,8 @@
 				}
 			]
 			title: "首次筛矿"
-			x: 6.5d
-			y: -6.5d
+			x: 7.0d
+			y: -8.0d
 		}
 		{
 			dependencies: ["314C359231516C59"]
@@ -225,8 +225,8 @@
 				type: "item"
 			}]
 			title: "意外收获：石英"
-			x: 6.5d
-			y: -8.0d
+			x: 7.5d
+			y: -11.0d
 		}
 		{
 			dependencies: [
@@ -249,8 +249,8 @@
 				type: "item"
 			}]
 			title: "合成安山岩"
-			x: 8.0d
-			y: -6.5d
+			x: 9.0d
+			y: -8.0d
 		}
 		{
 			dependencies: ["314C359231516C59"]
@@ -286,8 +286,8 @@
 				}
 			]
 			title: "金属锭"
-			x: 6.5d
-			y: -5.0d
+			x: 7.0d
+			y: -6.0d
 		}
 		{
 			dependencies: [
@@ -311,8 +311,8 @@
 				type: "item"
 			}]
 			title: "安山合金"
-			x: 8.0d
-			y: -5.0d
+			x: 9.0d
+			y: -6.0d
 		}
 		{
 			dependencies: ["204993835E6F415C"]
@@ -333,8 +333,8 @@
 				type: "item"
 			}]
 			title: "传动杆"
-			x: 9.5d
-			y: -6.5d
+			x: 10.5d
+			y: -6.0d
 		}
 		{
 			dependencies: ["555B57E84414A97D"]
@@ -355,8 +355,8 @@
 				type: "item"
 			}]
 			title: "齿轮"
-			x: 11.0d
-			y: -6.5d
+			x: 12.0d
+			y: -7.0d
 		}
 		{
 			dependencies: ["555B57E84414A97D"]
@@ -377,8 +377,8 @@
 				type: "item"
 			}]
 			title: "大齿轮"
-			x: 12.5d
-			y: -6.5d
+			x: 12.0d
+			y: -6.0d
 		}
 		{
 			dependencies: ["555B57E84414A97D"]
@@ -398,7 +398,7 @@
 				type: "item"
 			}]
 			title: "水车"
-			x: 11.0d
+			x: 10.5d
 			y: -8.0d
 		}
 		{
@@ -420,7 +420,7 @@
 				type: "item"
 			}]
 			title: "安山机壳"
-			x: 9.5d
+			x: 9.0d
 			y: -5.0d
 		}
 		{
@@ -441,8 +441,8 @@
 				type: "item"
 			}]
 			title: "动力冲压机"
-			x: 11.0d
-			y: -5.0d
+			x: 9.0d
+			y: -4.0d
 		}
 		{
 			dependencies: ["7B3A5D9E2F1C8100"]
@@ -462,7 +462,7 @@
 				type: "item"
 			}]
 			title: "机械手"
-			x: 12.5d
+			x: 12.0d
 			y: -5.0d
 		}
 		{
@@ -484,8 +484,8 @@
 				type: "item"
 			}]
 			title: "红石"
-			x: 8.0d
-			y: -9.5d
+			x: 10.5d
+			y: -11.0d
 		}
 		{
 			dependencies: ["47911DBA354F2830"]
@@ -506,8 +506,8 @@
 				type: "item"
 			}]
 			title: "购买线"
-			x: 5.0d
-			y: -9.5d
+			x: 6.0d
+			y: -11.0d
 		}
 		{
 			dependencies: [
@@ -564,8 +564,8 @@
 				type: "item"
 			}]
 			title: "爱丽丝的回访"
-			x: 2.0d
-			y: -5.0d
+			x: -9.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["69A76F375E97B63C"]
@@ -613,8 +613,8 @@
 				type: "advancement"
 			}]
 			title: "灵梦的来访"
-			x: 2.0d
-			y: 4.0d
+			x: -4.0d
+			y: 6.0d
 		}
 		{
 			dependencies: ["29ED21FA69A44D13"]
@@ -633,8 +633,8 @@
 				type: "checkmark"
 			}]
 			title: "“芯片槽”"
-			x: 2.0d
-			y: -8.0d
+			x: -9.0d
+			y: -4.5d
 		}
 		{
 			dependencies: ["2C92FF8892F38FDC"]
@@ -658,8 +658,8 @@
 				title: "“芯片”"
 				type: "checkmark"
 			}]
-			x: 2.0d
-			y: -6.5d
+			x: -9.0d
+			y: -2.5d
 		}
 		{
 			dependencies: [
@@ -675,9 +675,10 @@
 				type: "item"
 			}]
 			x: 8.0d
-			y: -8.0d
+			y: -9.5d
 		}
 		{
+			dependencies: ["0FBB0A5A1CEDDF4E"]
 			description: [
 				"顾客泡完脚，§b工作盆§r里会留下废水。用§f空桶§r右键取出，别一直留在盆里，否则下一次泡脚没法开始。"
 				""
@@ -690,8 +691,8 @@
 				item: "kubejs:foot_water_bucket"
 				type: "item"
 			}]
-			x: 8.0d
-			y: -3.5d
+			x: 7.5d
+			y: 0.0d
 		}
 		{
 			dependencies: ["47911DBA354F2830"]
@@ -704,8 +705,8 @@
 				item: "minecraft:lava_bucket"
 				type: "item"
 			}]
-			x: 9.5d
-			y: -8.0d
+			x: 8.5d
+			y: -11.0d
 		}
 		{
 			dependencies: ["47911DBA354F2830"]
@@ -724,8 +725,8 @@
 				}
 				type: "item"
 			}]
-			x: 6.5d
-			y: -9.5d
+			x: 9.5d
+			y: -11.0d
 		}
 		{
 			dependencies: [
@@ -765,16 +766,19 @@
 			description: ["§b智能流体管道§r可以指定只让某种流体通过。把排水管设成只输送废水，就不用担心把新加的泡脚水一起抽走了。"]
 			id: "53BA5F31C0FFA92C"
 			quest_enhance_disable_scroll_paging: false
+			size: 2.0d
 			tasks: [{
 				id: "288069D88DA3E453"
 				item: "create:smart_fluid_pipe"
 				type: "item"
 			}]
 			x: 12.5d
-			y: -8.0d
+			y: -9.5d
 		}
 		{
+			dependencies: ["7CBD5A2E6AE463D8"]
 			description: ["§b流体管道§r用来输送液体，配合泵给工作盆供水、排水，就不用一直拿桶来回跑了。"]
+			hide_dependency_lines: true
 			id: "5FAE3DBF960AB8C6"
 			quest_enhance_disable_scroll_paging: false
 			tasks: [{
@@ -783,7 +787,7 @@
 				type: "item"
 			}]
 			x: 12.5d
-			y: -9.5d
+			y: -11.0d
 		}
 		{
 			dependencies: ["7B3A5D9E2F1C8220"]
@@ -791,13 +795,14 @@
 			id: "41840CF6F1387414"
 			quest_enhance_disable_scroll_paging: false
 			shape: "square"
+			size: 2.0d
 			tasks: [{
 				id: "2B173D8BCBA35573"
 				item: "marguerite:slot_expander_mk1"
 				type: "item"
 			}]
 			x: 14.0d
-			y: -5.0d
+			y: -3.0d
 		}
 		{
 			dependencies: ["4F97186849B00F06"]
@@ -813,13 +818,16 @@
 				item: "mekanism:salt"
 				type: "item"
 			}]
-			x: 6.5d
-			y: -3.5d
+			x: 10.0d
+			y: 0.0d
 		}
 		{
-			dependencies: ["47911DBA354F2830"]
+			dependencies: [
+				"47911DBA354F2830"
+				"0FBB0A5A1CEDDF4E"
+			]
 			description: ["§e甘蔗§r可以在商店买，用来制糖。也可以留几根种起来，省得以后总要买。"]
-			hide_dependency_lines: true
+			hide_dependency_lines: false
 			id: "6290F355861DDF81"
 			quest_enhance_disable_scroll_paging: false
 			tasks: [{
@@ -827,8 +835,8 @@
 				item: "minecraft:sugar_cane"
 				type: "item"
 			}]
-			x: 9.5d
-			y: -0.5d
+			x: 7.5d
+			y: 2.0d
 		}
 		{
 			dependencies: ["6290F355861DDF81"]
@@ -840,17 +848,16 @@
 				item: "minecraft:sugar"
 				type: "item"
 			}]
-			x: 8.0d
-			y: -0.5d
+			x: 10.0d
+			y: 2.0d
 		}
 		{
 			dependencies: [
 				"150E3FE2FD04A6BE"
 				"6B96992B6F2A526E"
 				"66959BE2AC7A1A2C"
-				"7745620940DB40CC"
 				"62E4C654ECE2E45B"
-				"494196DBF4AA9FCE"
+				"68A7F539FE7CF1CA"
 			]
 			description: [
 				"客人多起来，体力就不太够用了。§e电解质水§r每瓶恢复 §a750 体力§r，没有使用冷却，开店前可以备上几瓶。"
@@ -868,13 +875,16 @@
 				item: "marguerite:electrolyte_bottle"
 				type: "item"
 			}]
-			x: 6.5d
-			y: -2.0d
+			x: 13.5d
+			y: 1.0d
 		}
 		{
-			dependencies: ["47911DBA354F2830"]
+			dependencies: [
+				"47911DBA354F2830"
+				"0FBB0A5A1CEDDF4E"
+			]
 			description: ["在商店买些§e柠檬种子§r，种下后就有柠檬可收了。"]
-			hide_dependency_lines: true
+			hide_dependency_lines: false
 			id: "647056248C563326"
 			quest_enhance_disable_scroll_paging: false
 			tasks: [{
@@ -882,8 +892,9 @@
 				item: "lemoned:lemon_seeds"
 				type: "item"
 			}]
-			x: 5.0d
-			y: -0.5d
+			title: "柠檬种子"
+			x: 7.5d
+			y: 3.0d
 		}
 		{
 			dependencies: ["647056248C563326"]
@@ -895,8 +906,8 @@
 				item: "lemoned:lemon"
 				type: "item"
 			}]
-			x: 6.5d
-			y: -0.5d
+			x: 10.0d
+			y: 3.0d
 		}
 		{
 			description: [
@@ -907,15 +918,17 @@
 			hide_dependent_lines: true
 			id: "47911DBA354F2830"
 			quest_enhance_disable_scroll_paging: false
+			size: 4.0d
 			tasks: [{
 				id: "0BFDD8FF84A9FA98"
 				title: "商店"
 				type: "checkmark"
 			}]
-			x: 2.0d
-			y: -9.5d
+			x: -4.0d
+			y: -12.0d
 		}
 		{
+			dependencies: ["0FBB0A5A1CEDDF4E"]
 			description: ["把电解质水送进§b注液器§r，再把§f玻璃瓶§r放到它下方，就能灌装成瓶。"]
 			id: "7745620940DB40CC"
 			quest_enhance_disable_scroll_paging: false
@@ -924,11 +937,11 @@
 				item: "create:spout"
 				type: "item"
 			}]
-			x: 5.0d
-			y: -3.5d
+			x: 7.5d
+			y: -1.0d
 		}
 		{
-			dependencies: ["4F97186849B00F06"]
+			dependencies: ["0FBB0A5A1CEDDF4E"]
 			description: ["§b液体垃圾桶§r会销毁送进去的流体，倒进去就拿不回来了。洗脚水还能制盐，用不完的再往这里排。"]
 			id: "235650FEBE43834C"
 			quest_enhance_disable_scroll_paging: false
@@ -937,13 +950,16 @@
 				item: "trashcans:liquid_trash_can"
 				type: "item"
 			}]
-			x: 9.5d
-			y: -3.5d
+			x: 5.0d
+			y: -1.5d
 		}
 		{
-			dependencies: ["47911DBA354F2830"]
+			dependencies: [
+				"47911DBA354F2830"
+				"0FBB0A5A1CEDDF4E"
+			]
 			description: ["§e沙子§r可以直接在商店买，烧成玻璃后就能做瓶子。"]
-			hide_dependency_lines: true
+			hide_dependency_lines: false
 			id: "4273523AC7E440F6"
 			quest_enhance_disable_scroll_paging: false
 			tasks: [{
@@ -951,8 +967,8 @@
 				item: "minecraft:sand"
 				type: "item"
 			}]
-			x: 9.5d
-			y: -2.0d
+			x: 7.5d
+			y: 1.0d
 		}
 		{
 			dependencies: ["4273523AC7E440F6"]
@@ -964,8 +980,8 @@
 				item: "minecraft:glass_bottle"
 				type: "item"
 			}]
-			x: 8.0d
-			y: -2.0d
+			x: 10.0d
+			y: 1.0d
 		}
 		{
 			dependencies: ["2C92FF8892F38FDC"]
@@ -1011,13 +1027,13 @@
 				type: "checkmark"
 			}]
 			title: "河城荷取的来访"
-			x: 2.011904761904759d
-			y: -2.005952380952394d
+			x: -4.0d
+			y: 0.0d
 		}
 		{
 			dependencies: [
 				"47911DBA354F2830"
-				"494196DBF4AA9FCE"
+				"67D72A5D6C54A097"
 			]
 			description: ["想给店里添些茶饮，就先从§e茶籽§r开始。在商店买几粒，种在草方块上，等茶树长起来。"]
 			id: "1F1C5CC8741B03FA"
@@ -1035,8 +1051,8 @@
 				type: "item"
 			}]
 			title: "一粒茶籽"
-			x: 5.0d
-			y: 1.0d
+			x: 10.5d
+			y: 7.0d
 		}
 		{
 			dependencies: ["1F1C5CC8741B03FA"]
@@ -1060,8 +1076,8 @@
 				type: "item"
 			}]
 			title: "采青"
-			x: 6.5d
-			y: 1.0d
+			x: 10.5d
+			y: 9.0d
 		}
 		{
 			dependencies: ["29B7C02DFB33B21B"]
@@ -1089,8 +1105,8 @@
 				type: "item"
 			}]
 			title: "一壶清茶"
-			x: 8.0d
-			y: 1.0d
+			x: 14.0d
+			y: 9.0d
 		}
 		{
 			dependencies: ["29B7C02DFB33B21B"]
@@ -1132,8 +1148,8 @@
 				}
 			]
 			title: "蒸青"
-			x: 6.5d
-			y: 2.5d
+			x: 12.5d
+			y: 10.5d
 		}
 		{
 			dependencies: ["27D3225F27855066"]
@@ -1156,8 +1172,8 @@
 				type: "item"
 			}]
 			title: "闷黄"
-			x: 5.0d
-			y: 2.5d
+			x: 13.5d
+			y: 12.0d
 		}
 		{
 			dependencies: ["27D3225F27855066"]
@@ -1184,8 +1200,8 @@
 				}
 			]
 			title: "渥堆"
-			x: 8.0d
-			y: 4.0d
+			x: 11.5d
+			y: 12.0d
 		}
 		{
 			dependencies: ["29B7C02DFB33B21B"]
@@ -1218,8 +1234,8 @@
 				}
 			]
 			title: "晒白"
-			x: 8.0d
-			y: 2.5d
+			x: 8.5d
+			y: 10.5d
 		}
 		{
 			dependencies: ["218A9BA53D4784A8"]
@@ -1238,8 +1254,8 @@
 				type: "item"
 			}]
 			title: "焙火"
-			x: 9.5d
-			y: 2.5d
+			x: 8.0d
+			y: 12.0d
 		}
 		{
 			dependencies: ["218A9BA53D4784A8"]
@@ -1258,8 +1274,8 @@
 				type: "item"
 			}]
 			title: "全发酵"
-			x: 11.0d
-			y: 2.5d
+			x: 9.0d
+			y: 12.0d
 		}
 		{
 			dependencies: ["27D3225F27855066"]
@@ -1277,8 +1293,8 @@
 				item: "youkaishomecoming:green_tea"
 				type: "item"
 			}]
-			x: 6.5d
-			y: 4.0d
+			x: 13.0d
+			y: 13.5d
 		}
 		{
 			dependencies: ["4D5610EA7E51DEBE"]
@@ -1296,8 +1312,8 @@
 				item: "youkaishomecoming:yellow_tea"
 				type: "item"
 			}]
-			x: 5.0d
-			y: 4.0d
+			x: 14.0d
+			y: 13.5d
 		}
 		{
 			dependencies: ["2FEDCA5FEB5CC956"]
@@ -1315,8 +1331,8 @@
 				item: "youkaishomecoming:dark_tea"
 				type: "item"
 			}]
-			x: 9.5d
-			y: 5.5d
+			x: 11.0d
+			y: 13.5d
 		}
 		{
 			dependencies: ["5C3C37E1E2F6819E"]
@@ -1334,8 +1350,8 @@
 				item: "youkaishomecoming:oolong_tea"
 				type: "item"
 			}]
-			x: 9.5d
-			y: 4.0d
+			x: 6.0d
+			y: 13.5d
 		}
 		{
 			dependencies: ["218A9BA53D4784A8"]
@@ -1353,8 +1369,8 @@
 				item: "youkaishomecoming:white_tea"
 				type: "item"
 			}]
-			x: 9.5d
-			y: 1.0d
+			x: 5.0d
+			y: 13.5d
 		}
 		{
 			dependencies: ["56E61D51C2A03DAF"]
@@ -1372,8 +1388,8 @@
 				item: "youkaishomecoming:black_tea"
 				type: "item"
 			}]
-			x: 12.5d
-			y: 2.5d
+			x: 7.0d
+			y: 13.5d
 		}
 		{
 			dependencies: ["27D3225F27855066"]
@@ -1391,8 +1407,8 @@
 				item: "youkaishomecoming:genmai_tea"
 				type: "item"
 			}]
-			x: 6.5d
-			y: 5.5d
+			x: 12.0d
+			y: 13.5d
 		}
 		{
 			dependencies: ["56E61D51C2A03DAF"]
@@ -1410,8 +1426,8 @@
 				item: "youkaishomecoming:scarlet_tea"
 				type: "item"
 			}]
-			x: 12.5d
-			y: 4.0d
+			x: 9.0d
+			y: 13.5d
 		}
 		{
 			dependencies: ["56E61D51C2A03DAF"]
@@ -1429,8 +1445,8 @@
 				item: "youkaishomecoming:saidi_tea"
 				type: "item"
 			}]
-			x: 11.0d
-			y: 4.0d
+			x: 8.0d
+			y: 13.5d
 		}
 		{
 			dependencies: ["56E61D51C2A03DAF"]
@@ -1448,8 +1464,8 @@
 				item: "youkaishomecoming:tea_mocha"
 				type: "item"
 			}]
-			x: 11.0d
-			y: 1.0d
+			x: 10.0d
+			y: 13.5d
 		}
 		{
 			description: ["配方：樱花树叶 ×2 + 蜂蜜瓶"]
@@ -1466,8 +1482,8 @@
 				item: "youkaishomecoming:sakura_honey_tea"
 				type: "item"
 			}]
-			x: 14.0d
-			y: 1.0d
+			x: 17.0d
+			y: 13.5d
 		}
 		{
 			description: ["配方：矢车菊 ×4"]
@@ -1484,8 +1500,8 @@
 				item: "youkaishomecoming:cornflower_tea"
 				type: "item"
 			}]
-			x: 14.0d
-			y: 4.0d
+			x: 15.0d
+			y: 13.5d
 		}
 		{
 			description: ["配方：卷心菜 ×4"]
@@ -1502,8 +1518,8 @@
 				item: "youkaishomecoming:green_water"
 				type: "item"
 			}]
-			x: 14.0d
-			y: 2.5d
+			x: 16.0d
+			y: 13.5d
 		}
 		{
 			dependencies: ["3D8A9FEC74F6FFDC"]
@@ -1535,8 +1551,8 @@
 				type: "checkmark"
 			}]
 			title: "稀客：魂魄妖梦"
-			x: 8.0d
-			y: 5.5d
+			x: 12.0d
+			y: 14.5d
 		}
 		{
 			dependencies: ["7B26D0C15DD7AEE9"]
@@ -1568,8 +1584,8 @@
 				type: "checkmark"
 			}]
 			title: "稀客：高丽野阿吽"
-			x: 5.0d
-			y: 5.5d
+			x: 14.0d
+			y: 14.5d
 		}
 		{
 			dependencies: ["6AC60D06C6994337"]
@@ -1601,8 +1617,8 @@
 				type: "checkmark"
 			}]
 			title: "稀客：蕾米莉亚·斯卡蕾特"
-			x: 12.5d
-			y: 5.5d
+			x: 9.0d
+			y: 14.5d
 		}
 		{
 			dependencies: ["7D774AE4465FECEB"]
@@ -1634,8 +1650,8 @@
 				type: "checkmark"
 			}]
 			title: "稀客：八云紫"
-			x: 11.0d
-			y: 5.5d
+			x: 8.0d
+			y: 14.5d
 		}
 		{
 			dependencies: ["3765BE88F95E2AF9"]
@@ -1667,8 +1683,8 @@
 				type: "checkmark"
 			}]
 			title: "稀客：射命丸文"
-			x: 12.5d
-			y: 1.0d
+			x: 10.0d
+			y: 14.5d
 		}
 		{
 			dependencies: ["2BE06B38B3FFF13C"]
@@ -1700,8 +1716,8 @@
 				type: "checkmark"
 			}]
 			title: "稀客：西行寺幽幽子"
-			x: 15.5d
-			y: 1.0d
+			x: 17.0d
+			y: 14.5d
 		}
 		{
 			dependencies: ["256BAA3F79C9353A"]
@@ -1733,8 +1749,8 @@
 				type: "checkmark"
 			}]
 			title: "稀客：风见幽香"
-			x: 15.5d
-			y: 4.0d
+			x: 15.0d
+			y: 14.5d
 		}
 		{
 			dependencies: ["0AB8A830DFBA4B09"]
@@ -1766,8 +1782,8 @@
 				type: "checkmark"
 			}]
 			title: "稀客：河城荷取"
-			x: 15.5d
-			y: 2.5d
+			x: 16.0d
+			y: 14.5d
 		}
 		{
 			dependencies: ["494196DBF4AA9FCE"]
@@ -1809,8 +1825,8 @@
 				type: "advancement"
 			}]
 			title: "河城荷取的考核"
-			x: 2.0d
-			y: 1.0d
+			x: -4.0d
+			y: 3.0d
 		}
 		{
 			dependencies: ["0FD9B77E961BFF01"]
@@ -1852,8 +1868,8 @@
 				type: "advancement"
 			}]
 			title: "博丽灵梦的考核"
-			x: 2.0d
-			y: 7.0d
+			x: -4.0d
+			y: 9.0d
 		}
 		{
 			dependencies: ["7B3A5D9E2F1C8220"]
@@ -1862,10 +1878,11 @@
 				""
 				"先看效果，挑一块适合自己用的做出来，装进腾好的芯片槽。"
 			]
-			hide_dependency_lines: true
+			hide_dependency_lines: false
 			id: "1618F73B3A075DBE"
 			quest_enhance_disable_scroll_paging: false
 			quest_enhance_quest_background: "ftbquests:textures/shapes/octagon/background.png"
+			size: 2.0d
 			tasks: [{
 				id: "59F0C3B783C916D7"
 				title: "制作你的第一个人工芯片"
@@ -1915,7 +1932,7 @@
 				type: "item"
 			}]
 			x: 18.5d
-			y: -6.5d
+			y: -8.0d
 		}
 		{
 			dependencies: ["1618F73B3A075DBE"]
@@ -1942,8 +1959,8 @@
 				item: "marguerite:void_chip_all"
 				type: "item"
 			}]
-			x: 15.5d
-			y: -6.5d
+			x: 17.0d
+			y: -5.0d
 		}
 		{
 			dependencies: ["1618F73B3A075DBE"]
@@ -1956,8 +1973,76 @@
 				item: "marguerite:margin_chip_all"
 				type: "item"
 			}]
-			x: 18.5d
+			x: 17.0d
 			y: -8.0d
+		}
+		{
+			dependencies: ["494196DBF4AA9FCE"]
+			description: [
+				"相信你一定对开店服务有些上手了"
+				""
+				"为了更好开店，你可以从以下两条路入手，让你的店铺更加生意兴隆！"
+			]
+			icon: "coinsje:gold_coin_pile"
+			id: "5ED77EFD07CEB3D1"
+			quest_enhance_disable_scroll_paging: false
+			tasks: [{
+				id: "62EEFC438027A975"
+				title: "接下来的任务"
+				type: "checkmark"
+			}]
+			x: -0.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5ED77EFD07CEB3D1"]
+			description: [
+				"开张之后，也该给店里添几样新的&e茶水&r了。先挑几种能用来做茶的作物，在店旁开块小田种下去。等收成了，就用亲手种出的材料，试着做一杯平日里喝不到的茶吧！"
+				""
+				"下次有客人来泡脚时，不妨端上一杯。有些稀客，没准就冲着这一口来的。"
+			]
+			icon: "youkaishomecoming:wild_tea"
+			id: "67D72A5D6C54A097"
+			quest_enhance_disable_scroll_paging: false
+			tasks: [{
+				id: "078D7D4375941DB0"
+				title: "种植时光"
+				type: "checkmark"
+			}]
+			x: 2.5d
+			y: 7.0d
+		}
+		{
+			dependencies: ["7745620940DB40CC"]
+			description: ["相信你肯定用的上这玩意！"]
+			id: "68A7F539FE7CF1CA"
+			quest_enhance_disable_scroll_paging: false
+			tasks: [{
+				id: "64E3E50B05FC3E56"
+				item: "create:depot"
+				type: "item"
+			}]
+			title: "置物台"
+			x: 10.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["67D72A5D6C54A097"]
+			description: [
+				"给客人搓完脚，累得连手都抬不起来了？下一位客人可还在等呢。有没有什么办法，能让你赶紧恢复一点体力？"
+				""
+				"当然有！接下来就教你用一种&4非常科学&r（存疑）的方法，做一瓶&e电解质水&r。照着配方做就好，至于原材料……都说了，不用太在意啦！"
+			]
+			icon: "kubejs:electrolyte_water_bucket"
+			id: "0FBB0A5A1CEDDF4E"
+			quest_enhance_disable_scroll_paging: false
+			tasks: [{
+				id: "04464FB658FAE326"
+				type: "checkmark"
+			}]
+			title: "某科学的电解质水制取流程"
+			x: 5.0d
+			y: 1.0d
 		}
 	]
 	title: "第一章"

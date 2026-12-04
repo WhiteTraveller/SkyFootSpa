@@ -51,14 +51,13 @@
 		{
 			dependencies: ["0D3D46BFF19509D8"]
 			description: [
-				"§6币§r "
-				"是洗脚店经济体系的基础货币。"
+				"开店的流程你已经熟悉了，接下来就试着独立招待顾客吧！"
 				""
-				"§a获取方式§r："
-				"§e开店服务§r：顾客结算时按满意度掉落硬币"
-				"§e任务奖励§r：本任务书几乎每个节点都赠送若干铜币§r"
+				"点击&5寻路方块&r，顾客就会源源不断地上门啦，再卖力地为顾客服务，努力完成一天的工作吧！"
+				""
+				"祝你开张顺利！"
 			]
-			icon: "coinsje:copper_coin"
+			icon: "kubejs:pathfinder_block"
 			id: "7B3A5D9E2F1C8300"
 			quest_enhance_disable_scroll_paging: false
 			rewards: [{
@@ -66,23 +65,22 @@
 				item: "coinsje:iron_coin"
 				type: "item"
 			}]
-			shape: "square"
+			shape: "circle"
 			size: 2.0d
 			tasks: [{
-				id: "7B3A5D9E2F1C8301"
-				item: "coinsje:copper_coin"
-				type: "item"
+				id: "08084826CA1F6823"
+				type: "checkmark"
 			}]
-			title: "第一桶金"
-			x: 14.0d
+			title: "开店营业！"
+			x: 15.0d
 			y: -3.0d
 		}
 		{
 			dependencies: ["556C60C85311BA8E"]
 			description: [
 				"&4红色地毯&r是顾客判定的&b寻路点&r"
-				"&6黄色地毯&r是顾客最终消失的&b终点&r"
-				"一个完整的路径必须：以&5寻路方块&r为起点、以一个&6黄色地毯&r为终点、中间以&4红色地毯&r相连"
+				"&e黄色地毯&r是顾客最终消失的&b终点&r"
+				"一个完整的路径必须：以&5寻路方块&r为起点、以一个&e黄色地毯&r为终点、中间以&4红色地毯&r相连"
 			]
 			icon: "minecraft:red_carpet"
 			id: "376BDD47335AF7C9"
