@@ -2,11 +2,30 @@
 // ============================================================
 // 筋膜枪合成配方 (工作台) - 保留NBT电力
 // ------------------------------------------------------------
+// 无头筋膜枪本体：4钢锭 + 1电子元件（有序合成）
 // 无头筋膜枪 + 单头 → 单部位款；加四头 → 四合一款 (modifyResult 保留 pfFE)
 // ============================================================
 
 ServerEvents.recipes(function(event) {
     var parts = ['jiaozhi', 'jiaozhang', 'jiaoxin', 'jiaogen']
+
+    // 无头筋膜枪本体：
+    // 钢 钢 钢
+    // 空 电子元件 空
+    // 空 空 钢
+    try {
+        event.shaped('marguerite:fascia_gun', [
+            'sss',
+            ' e ',
+            '  s'
+        ], {
+            s: { tag: 'forge:ingots/steel' },
+            e: 'immersiveengineering:component_electronic'
+        }).id('kubejs:fascia_gun_base')
+        console.log('[FASCIA-GUN] 本体配方已注册: 4钢锭+1电子元件 → 无头筋膜枪')
+    } catch (e) {
+        console.log('[FASCIA-GUN] 本体配方注册失败: ' + e)
+    }
 
     // 四合一电力款：消耗无头枪与四个不同枪头，保留无头枪的 FE。
     try {

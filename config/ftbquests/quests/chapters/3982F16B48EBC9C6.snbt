@@ -337,7 +337,7 @@
 			size: 1.0d
 			tasks: [{
 				id: "08FDD9387B42CFFC"
-				item: "immersiveengineering:component_electronic_adv"
+				item: "immersiveengineering:component_electronic"
 				type: "item"
 			}]
 			x: 14.0d
@@ -1209,8 +1209,8 @@
 				item: "marguerite:hermit_chip_all"
 				type: "item"
 			}]
-			x: 12.5d
-			y: -2.5d
+			x: 17.0d
+			y: -5.5d
 		}
 		{
 			dependencies: ["3181F1E618B84C49"]
@@ -1221,8 +1221,8 @@
 				item: "marguerite:spacious_chip_toe"
 				type: "item"
 			}]
-			x: 12.5d
-			y: -4.0d
+			x: 17.0d
+			y: 0.5d
 		}
 		{
 			dependencies: ["3181F1E618B84C49"]
@@ -1245,8 +1245,8 @@
 				item: "marguerite:lofty_chip_center"
 				type: "item"
 			}]
-			x: 12.5d
-			y: -1.0d
+			x: 17.0d
+			y: -4.0d
 		}
 		{
 			dependencies: ["3181F1E618B84C49"]
@@ -1257,7 +1257,7 @@
 				item: "marguerite:calm_chip_toe"
 				type: "item"
 			}]
-			x: 14.0d
+			x: 17.0d
 			y: -1.0d
 		}
 		{
@@ -1269,8 +1269,8 @@
 				item: "marguerite:stretch_chip_sole"
 				type: "item"
 			}]
-			x: 14.0d
-			y: -4.0d
+			x: 17.0d
+			y: -2.5d
 		}
 	]
 	title: "第二章"

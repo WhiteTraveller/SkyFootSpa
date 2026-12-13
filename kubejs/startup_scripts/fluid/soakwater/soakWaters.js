@@ -11,7 +11,7 @@
 // —— 第二章特色泡脚水（材料门槛天然限定第二章产线，配方自定义）——
 //   6. 豪华牛奶水 (deluxe_milk_water) - 牛奶水+金粉(IE搅拌机)    - 泡脚完成掉 35 钱
 //   7. 强力去灰水 (strong_ash_water)  - 草灰水+石英粉(Create搅拌) - 搓脚掉皴 +3/次
-//   8. 皴水       (cun_water)         - 已有产线(皴块水洗)       - 满意度-25 + 各部位需求0~2
+//   8. 皴水       (cun_water)         - 暂无产线来源(原皴块水洗改产洗脚水) - 满意度-25 + 各部位需求0~2
 // —— 商店限定泡脚水（无合成配方，仅通过商店购买）——
 //   9. 鱼疗水     (fish_spa_water)    - 仅商店购买               - 满意度+20 + 产出热带鱼3~5
 // ------------------------------------------------------------
@@ -92,7 +92,7 @@ global.soakWaterRegister.register(function (w) {
 })
 
 // 8) 皴水 —— 第二章固体线副产（皴块水洗），廉价但有代价
-//    流体已在 cun_water.js 注册，配方沿用皴块水洗，故 externalFluid + customRecipe
+//    流体已在 cun_water.js 注册；原皴块水洗配方改产洗脚水，皴水暂无来源，故 externalFluid + customRecipe
 global.soakWaterRegister.register(function (w) {
     w.setName("cun_water")
         .setNameZH("§7皴水")

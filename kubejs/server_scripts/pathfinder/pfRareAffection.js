@@ -249,7 +249,7 @@ function pfBuildRareAffectionView(be, dimId) {
             id: '' + r.id,
             name: '' + r.name,
             model: '' + r.model,
-            figure: global.pfCustomerTypes.pfRareFigureItemExpr(r.model),
+            figure: global.pfCustomerTypes.pfRareIconTexture(r.id),
             race: '' + (lore.race || ''),
             work: '' + (lore.work || ''),
             desc: '' + (lore.desc || ''),

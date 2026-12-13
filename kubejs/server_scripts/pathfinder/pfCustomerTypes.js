@@ -696,19 +696,31 @@ function pfRareModelSuffix(model) {
 }
 
 /**
- * 生成手办物品的 <item> 表达式（AUI ItemStackExpressionCompiler 支持 物品id{SNBT} 格式）
- * 【EntityInfo NBT 必须完整，否则女仆模组只画底座】需含：
- *   - id:"touhou_little_maid:maid"：渲染器先画底座、再据此查实体类型，缺失则角色不渲染（只展示底座）
- *   - ModelId：保留完整命名空间（如 touhou_little_maid:yukari_yakumo），不再去后缀
- *   - IsYsmModel:0b / MaidTaskDataMaps:{}：与 /kjs hand 实测手办 NBT 对齐
- * @param {string} model 稀客完整模型 id（含命名空间）
- * @returns {string} 如 touhou_little_maid:garage_kit{EntityInfo:{IsYsmModel:0b,MaidTaskDataMaps:{},ModelId:"touhou_little_maid:yukari_yakumo",id:"touhou_little_maid:maid"}}
+ * 稀客 UI 图标贴图（AUI <texture> 的 src，命名空间贴图路径）
+ * 优先用 fumo mod（ywzj_decoration）自带的角色槽位图标 textures/slot/<name>.png；
+ * fumo mod 未收录的稀客统一回退到占位图。注意幽香在 fumo mod 中拼写为 yuuka。
  */
-function pfRareFigureItemExpr(model) {
-    return 'touhou_little_maid:garage_kit{EntityInfo:{'
-        + 'IsYsmModel:0b,MaidTaskDataMaps:{},'
-        + 'ModelId:"' + model + '",'
-        + 'id:"touhou_little_maid:maid"}}'
+let PF_RARE_FUMO_SLOT = {
+    rare_yukari: 'yukari',
+    rare_yuyuko: 'yuyuko',
+    rare_youmu: 'youmu',
+    rare_remilia: 'remilia',
+    rare_yuka: 'yuuka',
+    rare_aya: 'aya',
+    rare_nitori: 'nitori',
+    rare_komachi: 'komachi',
+    rare_shikieiki: 'shikieiki'
+}
+let PF_RARE_ICON_PLACEHOLDER = 'marguerite:textures/item/rare_icon_placeholder.png'
+
+/**
+ * @param {string} rareId 稀客 id（如 rare_yukari）
+ * @returns {string} 图标贴图资源路径
+ */
+function pfRareIconTexture(rareId) {
+    let slot = PF_RARE_FUMO_SLOT[rareId]
+    if (slot) return 'ywzj_decoration:textures/slot/' + slot + '.png'
+    return PF_RARE_ICON_PLACEHOLDER
 }
 
 /**
@@ -807,7 +819,7 @@ global.pfCustomerTypes = {
     pfRareHeartCount: pfRareHeartCount,
     pfRareHeartsText: pfRareHeartsText,
     pfRareModelSuffix: pfRareModelSuffix,
-    pfRareFigureItemExpr: pfRareFigureItemExpr,
+    pfRareIconTexture: pfRareIconTexture,
     pfRareDropsFor: pfRareDropsFor,
     pfRareGetPool: pfRareGetPool,
     pfRareFind: pfRareFind,

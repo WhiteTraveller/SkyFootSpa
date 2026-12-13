@@ -7,7 +7,7 @@
     选中态叠一体图 rare_select.png（双圈橙框+橙渐变，用户提供原图）、容器 529×765 可滚动），竖笔刷分隔，右栏详情：姓名+好感爱心/数值、
     种族/初登场/出现维度、简介、报酬四档（档条+爱心+物品+数量徽章，物品无槽框底图）。
   - 数据来源不变：客户端 rare_affection_ui.js 存 global.pfRareAffectionView，本页轮询读取。
-  - 手办与掉落仍用 AUI <item> 扩展元素（textContent 物品表达式），transform:scale 静态放大。
+  - 掉落仍用 AUI <item> 扩展元素（textContent 物品表达式）；稀客图标用 <texture>（fumo mod 槽位贴图，src 资源路径）。
   - 静态预渲染槽位 + getElementById 填充，不往滚动容器动态增删节点（避免 AUI 滚动重复条目）。
   - 布局按 1920×1213 基准等比换算（同图鉴 layoutPage 模式）；所有绝对定位元素显式 z-index
     （AUI 1.2.7：z-index:auto 会被画在 z-index:0 兄弟之下）。resize 回调判空自摘（防死文档崩溃）。
@@ -130,6 +130,8 @@
     }
     /* <item> 扩展元素无固有尺寸，宽高与缩放由 layoutPage 按 pageScale 写入。 */
     item { display: inline-block; }
+    /* 稀客图标改用 <texture>（fumo mod 槽位贴图），宽高由 applyRowStyle 写入。 */
+    texture { display: inline-block; pointer-events: none; }
   </style>
 </head>
 <body>
@@ -148,16 +150,16 @@
 
     <!-- 左栏：10 个静态行槽，不动态增删节点 -->
     <div class="placed" id="listBox">
-      <div class="lcell" id="row0" style="display:none;"><img class="lsel" id="sel0" src="rare_select.png" style="display:none;"><div class="lslot" id="ls0"><item id="ric0"></item></div><div class="lname" id="cname0"></div><div class="lhearts" id="lh0"><img id="rh0_0"><img id="rh0_1"><img id="rh0_2"></div></div>
-      <div class="lcell" id="row1" style="display:none;"><img class="lsel" id="sel1" src="rare_select.png" style="display:none;"><div class="lslot" id="ls1"><item id="ric1"></item></div><div class="lname" id="cname1"></div><div class="lhearts" id="lh1"><img id="rh1_0"><img id="rh1_1"><img id="rh1_2"></div></div>
-      <div class="lcell" id="row2" style="display:none;"><img class="lsel" id="sel2" src="rare_select.png" style="display:none;"><div class="lslot" id="ls2"><item id="ric2"></item></div><div class="lname" id="cname2"></div><div class="lhearts" id="lh2"><img id="rh2_0"><img id="rh2_1"><img id="rh2_2"></div></div>
-      <div class="lcell" id="row3" style="display:none;"><img class="lsel" id="sel3" src="rare_select.png" style="display:none;"><div class="lslot" id="ls3"><item id="ric3"></item></div><div class="lname" id="cname3"></div><div class="lhearts" id="lh3"><img id="rh3_0"><img id="rh3_1"><img id="rh3_2"></div></div>
-      <div class="lcell" id="row4" style="display:none;"><img class="lsel" id="sel4" src="rare_select.png" style="display:none;"><div class="lslot" id="ls4"><item id="ric4"></item></div><div class="lname" id="cname4"></div><div class="lhearts" id="lh4"><img id="rh4_0"><img id="rh4_1"><img id="rh4_2"></div></div>
-      <div class="lcell" id="row5" style="display:none;"><img class="lsel" id="sel5" src="rare_select.png" style="display:none;"><div class="lslot" id="ls5"><item id="ric5"></item></div><div class="lname" id="cname5"></div><div class="lhearts" id="lh5"><img id="rh5_0"><img id="rh5_1"><img id="rh5_2"></div></div>
-      <div class="lcell" id="row6" style="display:none;"><img class="lsel" id="sel6" src="rare_select.png" style="display:none;"><div class="lslot" id="ls6"><item id="ric6"></item></div><div class="lname" id="cname6"></div><div class="lhearts" id="lh6"><img id="rh6_0"><img id="rh6_1"><img id="rh6_2"></div></div>
-      <div class="lcell" id="row7" style="display:none;"><img class="lsel" id="sel7" src="rare_select.png" style="display:none;"><div class="lslot" id="ls7"><item id="ric7"></item></div><div class="lname" id="cname7"></div><div class="lhearts" id="lh7"><img id="rh7_0"><img id="rh7_1"><img id="rh7_2"></div></div>
-      <div class="lcell" id="row8" style="display:none;"><img class="lsel" id="sel8" src="rare_select.png" style="display:none;"><div class="lslot" id="ls8"><item id="ric8"></item></div><div class="lname" id="cname8"></div><div class="lhearts" id="lh8"><img id="rh8_0"><img id="rh8_1"><img id="rh8_2"></div></div>
-      <div class="lcell" id="row9" style="display:none;"><img class="lsel" id="sel9" src="rare_select.png" style="display:none;"><div class="lslot" id="ls9"><item id="ric9"></item></div><div class="lname" id="cname9"></div><div class="lhearts" id="lh9"><img id="rh9_0"><img id="rh9_1"><img id="rh9_2"></div></div>
+      <div class="lcell" id="row0" style="display:none;"><img class="lsel" id="sel0" src="rare_select.png" style="display:none;"><div class="lslot" id="ls0"><texture id="ric0" /></div><div class="lname" id="cname0"></div><div class="lhearts" id="lh0"><img id="rh0_0"><img id="rh0_1"><img id="rh0_2"></div></div>
+      <div class="lcell" id="row1" style="display:none;"><img class="lsel" id="sel1" src="rare_select.png" style="display:none;"><div class="lslot" id="ls1"><texture id="ric1" /></div><div class="lname" id="cname1"></div><div class="lhearts" id="lh1"><img id="rh1_0"><img id="rh1_1"><img id="rh1_2"></div></div>
+      <div class="lcell" id="row2" style="display:none;"><img class="lsel" id="sel2" src="rare_select.png" style="display:none;"><div class="lslot" id="ls2"><texture id="ric2" /></div><div class="lname" id="cname2"></div><div class="lhearts" id="lh2"><img id="rh2_0"><img id="rh2_1"><img id="rh2_2"></div></div>
+      <div class="lcell" id="row3" style="display:none;"><img class="lsel" id="sel3" src="rare_select.png" style="display:none;"><div class="lslot" id="ls3"><texture id="ric3" /></div><div class="lname" id="cname3"></div><div class="lhearts" id="lh3"><img id="rh3_0"><img id="rh3_1"><img id="rh3_2"></div></div>
+      <div class="lcell" id="row4" style="display:none;"><img class="lsel" id="sel4" src="rare_select.png" style="display:none;"><div class="lslot" id="ls4"><texture id="ric4" /></div><div class="lname" id="cname4"></div><div class="lhearts" id="lh4"><img id="rh4_0"><img id="rh4_1"><img id="rh4_2"></div></div>
+      <div class="lcell" id="row5" style="display:none;"><img class="lsel" id="sel5" src="rare_select.png" style="display:none;"><div class="lslot" id="ls5"><texture id="ric5" /></div><div class="lname" id="cname5"></div><div class="lhearts" id="lh5"><img id="rh5_0"><img id="rh5_1"><img id="rh5_2"></div></div>
+      <div class="lcell" id="row6" style="display:none;"><img class="lsel" id="sel6" src="rare_select.png" style="display:none;"><div class="lslot" id="ls6"><texture id="ric6" /></div><div class="lname" id="cname6"></div><div class="lhearts" id="lh6"><img id="rh6_0"><img id="rh6_1"><img id="rh6_2"></div></div>
+      <div class="lcell" id="row7" style="display:none;"><img class="lsel" id="sel7" src="rare_select.png" style="display:none;"><div class="lslot" id="ls7"><texture id="ric7" /></div><div class="lname" id="cname7"></div><div class="lhearts" id="lh7"><img id="rh7_0"><img id="rh7_1"><img id="rh7_2"></div></div>
+      <div class="lcell" id="row8" style="display:none;"><img class="lsel" id="sel8" src="rare_select.png" style="display:none;"><div class="lslot" id="ls8"><texture id="ric8" /></div><div class="lname" id="cname8"></div><div class="lhearts" id="lh8"><img id="rh8_0"><img id="rh8_1"><img id="rh8_2"></div></div>
+      <div class="lcell" id="row9" style="display:none;"><img class="lsel" id="sel9" src="rare_select.png" style="display:none;"><div class="lslot" id="ls9"><texture id="ric9" /></div><div class="lname" id="cname9"></div><div class="lhearts" id="lh9"><img id="rh9_0"><img id="rh9_1"><img id="rh9_2"></div></div>
       <div id="listEmpty" style="display:none;">该维度暂无稀客配置</div>
     </div>
     <img class="placed decoration" id="divider" src="rare_scroll_track.png" alt="">
@@ -349,13 +351,13 @@
       var st = rowState[i];
       document.getElementById("row" + i).setAttribute("style", rowBoxStyle(i));
       if (!st.visible) return;
-      // 卡框 167×282（设计稿 frame-uSs-1，已清除占位手办）；选中叠一体图 rare_select.png（双圈橙框+橙渐变）。
-      // 手办 scale10.5（15 的 0.7 倍，视觉约 168 高）：盒居中 110 → 视觉 26..194，
+      // 卡框 167×282；选中叠一体图 rare_select.png（双圈橙框+橙渐变）。
+      // 稀客图标 <texture> 120×120 居中于 lslot（fumo 槽位贴图 16×16 放大）；
       // 姓名 228..247、爱心 251..275 ≤ 282。
       document.getElementById("sel" + i).setAttribute("style",
         (st.active ? "display:block;" : "display:none;") + "left:0;top:0;" + sizeStyle(167, 282));
       document.getElementById("ls" + i).setAttribute("style", "margin-top:" + px(30) + ";" + sizeStyle(160, 160));
-      document.getElementById("ric" + i).setAttribute("style", itemStyle(10.5));
+      document.getElementById("ric" + i).setAttribute("style", sizeStyle(120, 120));
       document.getElementById("cname" + i).setAttribute("style",
         "margin-top:" + px(30) + ";" + sizeStyle(167, 19) + "font-size:" + px(18) + ";");
       document.getElementById("lh" + i).setAttribute("style", "margin-top:" + px(4) + ";" + sizeStyle(79, 24));
@@ -512,7 +514,7 @@
         if (i < arr.length) {
           var r = arr[i];
           rowState[i].visible = true;
-          document.getElementById("ric" + i).textContent = r.figure;
+          document.getElementById("ric" + i).setAttribute("src", r.figure);
           document.getElementById("cname" + i).textContent = r.name;
           setHearts("rh" + i + "_", r.hearts, "rare_heart_s.png", "rare_heart_s_empty.png");
         } else {

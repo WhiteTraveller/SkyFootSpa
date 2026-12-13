@@ -12,6 +12,10 @@
 // 真空管(electron_tube)×2→精密构件(create:precision_mechanism)×2。
 // 红石工程块是 IE 自定义类型 turn_and_copy，高级电子元件是
 // blueprint 类型，均直接删原配方按原 JSON 重建，确保换料生效。
+// 红石磁铁(create_new_age:shaped/redstone_magnet)：
+// 铁粒(forge:nuggets/iron)→钢粒(forge:nuggets/steel)，红石块不变。
+// 碳刷(create_new_age:shaped/carbon_brushes)：
+// 安山合金(create:andesite_alloy)→钢锭(forge:ingots/steel)，煤炭/传动杆不变。
 // ============================================================
 
 ServerEvents.recipes(event => {
@@ -74,5 +78,34 @@ ServerEvents.recipes(event => {
         result: { item: 'immersiveengineering:component_electronic_adv' }
     })
 
-    console.log('[ENG-BLOCK] 轻型/红石工程块板金属改钢；重型中心改高级电子元件；高级电子元件改精密构件+琥珀金线')
+    // 红石磁铁（Create: New Age）：8 铁粒→8 钢粒，中心红石块不变，产出 2 个
+    event.remove({ id: 'create_new_age:shaped/redstone_magnet' })
+    event.custom({
+        type: 'minecraft:crafting_shaped',
+        category: 'misc',
+        key: {
+            n: { tag: 'forge:nuggets/steel' },
+            r: { tag: 'forge:storage_blocks/redstone' }
+        },
+        pattern: ['nnn', 'nrn', 'nnn'],
+        result: { count: 2, item: 'create_new_age:redstone_magnet' },
+        show_notification: true
+    }).id('kubejs:redstone_magnet_steel')
+
+    // 碳刷（Create: New Age）：6 安山合金→6 钢锭，2 煤炭 + 1 传动杆不变
+    event.remove({ id: 'create_new_age:shaped/carbon_brushes' })
+    event.custom({
+        type: 'minecraft:crafting_shaped',
+        category: 'misc',
+        key: {
+            a: { tag: 'forge:ingots/steel' },
+            c: { item: 'minecraft:coal' },
+            s: { item: 'create:shaft' }
+        },
+        pattern: ['aaa', 'csc', 'aaa'],
+        result: { item: 'create_new_age:carbon_brushes' },
+        show_notification: true
+    }).id('kubejs:carbon_brushes_steel')
+
+    console.log('[ENG-BLOCK] 轻型/红石工程块板金属改钢；重型中心改高级电子元件；高级电子元件改精密构件+琥珀金线；红石磁铁铁粒改钢粒；碳刷安山合金改钢锭')
 })
