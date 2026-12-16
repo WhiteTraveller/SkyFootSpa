@@ -63,21 +63,21 @@ function clearAuiDebugDocuments() {
 
 // 手物品ID → 动画素材文件名
 let HAND_TO_FLOAT_IMG = {
-    'marguerite:hand_jiaozhang': 'hand_jiaozhang.png',
-    'marguerite:hand_jiaoxin':   'hand_jiaoxin.png',
-    'marguerite:hand_jiaogen':   'hand_jiaogen.png',
-    'marguerite:hand_jiaozhi':   'hand_jiaozhi.png',
-    'marguerite:fascia_gun_jiaozhang': 'hand_jiaozhang.png',
-    'marguerite:fascia_gun_jiaoxin':   'hand_jiaoxin.png',
-    'marguerite:fascia_gun_jiaogen':   'hand_jiaogen.png',
-    'marguerite:fascia_gun_jiaozhi':   'hand_jiaozhi.png',
-    'marguerite:fascia_gun_jiaozhang_advanced': 'hand_jiaozhang.png',
-    'marguerite:fascia_gun_jiaoxin_advanced':   'hand_jiaoxin.png',
-    'marguerite:fascia_gun_jiaogen_advanced':   'hand_jiaogen.png',
-    'marguerite:fascia_gun_jiaozhi_advanced':   'hand_jiaozhi.png',
-    'marguerite:fascia_gun_universal': 'fascia_gun.png',
+    'marguerite:hand_jiaozhang': 'images/footui/hand_jiaozhang.png',
+    'marguerite:hand_jiaoxin':   'images/footui/hand_jiaoxin.png',
+    'marguerite:hand_jiaogen':   'images/footui/hand_jiaogen.png',
+    'marguerite:hand_jiaozhi':   'images/footui/hand_jiaozhi.png',
+    'marguerite:fascia_gun_jiaozhang': 'images/footui/hand_jiaozhang.png',
+    'marguerite:fascia_gun_jiaoxin':   'images/footui/hand_jiaoxin.png',
+    'marguerite:fascia_gun_jiaogen':   'images/footui/hand_jiaogen.png',
+    'marguerite:fascia_gun_jiaozhi':   'images/footui/hand_jiaozhi.png',
+    'marguerite:fascia_gun_jiaozhang_advanced': 'images/footui/hand_jiaozhang.png',
+    'marguerite:fascia_gun_jiaoxin_advanced':   'images/footui/hand_jiaoxin.png',
+    'marguerite:fascia_gun_jiaogen_advanced':   'images/footui/hand_jiaogen.png',
+    'marguerite:fascia_gun_jiaozhi_advanced':   'images/footui/hand_jiaozhi.png',
+    'marguerite:fascia_gun_universal': 'images/footui/fascia_gun.png',
     // 羽毛 = 送客：服务端 foot_click_demand 特判，起床离开、不结算不发奖励
-    'minecraft:feather': 'feather.png'
+    'minecraft:feather': 'images/footui/feather.png'
 }
 
 // 拖动距离阈值（像素）：累计路程 >= 此值视为一次有效搓脚
@@ -446,7 +446,7 @@ function updateSoakCountdownDisplay(window, timeLeft, isSoaking) {
         if (isSoaking) {
             // 泡脚中：切换水桶贴图、文本改为泡脚中、进度条显示
             // 文本统一走 textContent：AUI 下 innerText 赋值不生效
-            setAttributeIfChanged(bucketEl, "src", "bucket_water.png")
+            setAttributeIfChanged(bucketEl, "src", "images/footui/bucket_water.png")
             setTextIfChanged(text1El, "textContent", "泡脚中")
             setTextIfChanged(text2El, "textContent", "")
             setAttributeIfChanged(wrapperEl, "style", "opacity: 1")
@@ -461,7 +461,7 @@ function updateSoakCountdownDisplay(window, timeLeft, isSoaking) {
             }
         } else {
             // 未泡脚：空桶贴图 + 两行引导文本，右键桶区域后再显示进度
-            setAttributeIfChanged(bucketEl, "src", "bucket_empty.png")
+            setAttributeIfChanged(bucketEl, "src", "images/footui/bucket_empty.png")
             setTextIfChanged(text1El, "textContent", "在工作盆内放入泡脚水")
             setTextIfChanged(text2El, "textContent", "进行泡脚")
             setAttributeIfChanged(wrapperEl, "style", "opacity: 0")

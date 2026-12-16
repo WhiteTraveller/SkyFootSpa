@@ -64,7 +64,7 @@
       </div>
       <!-- 脚图片：手持不同物品点击 = 搓不同部位，服务端根据手持物品判断 -->
       <div id="footImage" class="foot-image">
-        <img src="foot.png" class="foot-img" />
+        <img src="images/footui/foot.png" class="foot-img" />
       </div>
     </div>
   </div>
@@ -97,7 +97,7 @@
   }
 
   /* Boss 考核面板：常驻占顶部 60px（普通顾客该区域透明留空、内容位置不变），
-     boss-mode 才显示背景与文字。背景 boss_panel_bg.png = 顶帽+中间纸带+底帽等比合成，不拉伸。
+     boss-mode 才显示背景与文字。背景 images/footui/boss_panel_bg.png = 顶帽+中间纸带+底帽等比合成，不拉伸。
      viewport 150→210（顶部 60px 面板占位），脚区仍保持底部 25px、内部间距不变；
      普通顾客由 SLEEP_WINDOW_LIFT 补偿对齐。 */
   .boss-panel {
@@ -111,7 +111,7 @@
   }
 
   .boss-mode .boss-panel {
-    background-image: url('boss_panel_bg.png');
+    background-image: url('images/footui/boss_panel_bg.png');
     background-repeat: no-repeat;
     background-size: 100% 100%;
   }
@@ -159,12 +159,12 @@
     color: #844c24;
   }
 
-  /* 需求清单底图：require_bg.png 去掉中间 44 行（原“已执行”一行）后的 400x236 版本 → 100x59 */
+  /* 需求清单底图：images/footui/require_bg.png 去掉中间 44 行（原“已执行”一行）后的 400x236 版本 → 100x59 */
   .up {
     height: 59px;
     flex: 0 0 59px;
     overflow: hidden;
-    background-image: url('require_bg_short.png');
+    background-image: url('images/footui/require_bg_short.png');
     background-repeat: no-repeat;
     background-size: 100% 100%;
     position: relative;
@@ -315,14 +315,14 @@
     margin-left: 2px;
   }
 
-  /* 茶水按钮：背景为需求清单底图的顶部 40 行 + 底部 36 行拼接（serve_food_btn_bg.png，400x76 → 100x19） */
+  /* 茶水按钮：背景为需求清单底图的顶部 40 行 + 底部 36 行拼接（images/footui/serve_food_btn_bg.png，400x76 → 100x19） */
   .serve-food-btn {
     position: absolute;
     left: 0px;
     top: 121px;
     width: 100px;
     height: 19px;
-    background-image: url('serve_food_btn_bg.png');
+    background-image: url('images/footui/serve_food_btn_bg.png');
     background-repeat: no-repeat;
     background-size: 100% 100%;
     cursor: pointer;

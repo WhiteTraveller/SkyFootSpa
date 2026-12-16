@@ -333,6 +333,8 @@ if (Platform.isClientEnvironment()) {
             let icon = tooltipDocument.getElementById("guide-icon")
             if (icon) {
                 let texturePath = getRelicTexturePath(relicData)
+                // 芯片/遗物贴图已按模块归位到 images/relic/，url 相对 tooltip.html 解析
+                if (texturePath) texturePath = "images/relic/" + texturePath
                 icon.setAttribute("style", texturePath ? "background-image: url(" + texturePath + ");" : "")
             }
         }

@@ -1,20 +1,19 @@
 <!doctype html>
 <!--
-  稀客好感度界面（Screen 类型，menu 容器宿主）—— 按「稀客.html」设计稿还原。
-  - 稀客稿自有纸底 rare_paper.png（橙金角纹+RARE CUSTOMER 水印，9900×5736 原图 6 倍降采样）
-    + 角色/稀客双页签（稀客为当前页）+ 关闭按钮。
-  - 左栏卡片网格一行三个（flex wrap、167×282 卡框 rare_card.png、手办 scale10.5+姓名 18px+小爱心 25×24、
-    选中态叠一体图 rare_select.png（双圈橙框+橙渐变，用户提供原图）、容器 529×765 可滚动），竖笔刷分隔，右栏详情：姓名+好感爱心/数值、
-    种族/初登场/出现维度、简介、报酬四档（档条+爱心+物品+数量徽章，物品无槽框底图）。
-  - 数据来源不变：客户端 rare_affection_ui.js 存 global.pfRareAffectionView，本页轮询读取。
-  - 掉落仍用 AUI <item> 扩展元素（textContent 物品表达式）；稀客图标用 <texture>（fumo mod 槽位贴图，src 资源路径）。
-  - 静态预渲染槽位 + getElementById 填充，不往滚动容器动态增删节点（避免 AUI 滚动重复条目）。
-  - 布局按 1920×1213 基准等比换算（同图鉴 layoutPage 模式）；所有绝对定位元素显式 z-index
-    （AUI 1.2.7：z-index:auto 会被画在 z-index:0 兄弟之下）。resize 回调判空自摘（防死文档崩溃）。
-  - 行条/档条/掉落槽的显隐与选中态存 state 数组，统一由 layoutPage 重写内联样式，
-    避免 place() 与状态写入互相覆盖；不用 firstChild/children（空白文本节点不可靠），全部走 id。
-  - 爱心素材：rare_heart.png / rare_heart_empty.png（设计稿红心 + 灰度派生空心）。
-  - 字体同图鉴：中文 ZhaohuaMinB Black、数值 KingHwaOldSong，@font-face 本地 ttf。
+  稀客好感度界面（Screen）—— 按 illustrated_guide/sample/rare_customers.png 设计稿还原。
+  - 静态底图 images/illustrated_guide/rare_customers/bg.png（640×400 原生）已烘焙：四角回纹、
+    种族/初登场/出现维度资料行（含英文标签）、简介/报酬分区标题、爱心轮廓、"/300"、竖分隔笔刷与纸纹。
+  - 逻辑坐标 = 示例图 800×480 空间（bg 平移 (80,64)、缩放 1×）；pageScale 连续等比（min 适配窗口），任意缩放下两页一致填充，image-rendering:pixelated 保持素材锐利。
+  - 字体按 fonts/guide.md：稀客名 ba-ding-shi-wei-ti（中文 34px、罗马音 17px），正文 poxiao-pixel 12px，
+    物品数量徽章 tinypixel 7px。
+  - 左栏 10 行静态槽（customer_item_bg/active 194×38）：手办 <texture> + 姓名 + 三爱心 + 两报酬预览槽
+    （reward_container 18×25，取 300 档前两件掉落，数量=max）；自定义菱形滚动条 + 底部抖动淡出遮罩。
+  - 右栏详情：姓名/罗马音、三爱心、好感数值（右对齐叠烘焙 "/300"）、资料值右对齐、简介正文、
+    报酬四档（reward_item_bg/active 353×32，ACTIVE=最高已解锁档）、额外奖励领取（reward_container 槽）。
+  - 数据契约不变：客户端 rare_affection_ui.js 存 global.pfRareAffectionView，本页轮询读取；
+    领取仅发 pf_rare_affection_claim{rareId}，服务端只发物品，页面本地切「已领取」，无其它动作。
+  - 固定 DOM 槽位 + getElementById + layoutPage 统一写内联样式；绝对定位元素显式 z-index；
+    列表行用 relative 流式排布保证 scrollHeight 正确；resize 回调判空自摘。
 -->
 <html>
 <head>
@@ -23,220 +22,123 @@
   <meta name="aui-viewport" content="mode=browser">
   <meta name="aui-mouse-events" content="intercept">
   <style>
-    @font-face {
-      font-family: GalleryZhaohua;
-      src: url("fonts/zhaohua_minb_black.ttf") format("truetype");
-    }
-    @font-face {
-      font-family: GalleryKinghwa;
-      src: url("fonts/kinghwa_oldsong_regular.ttf") format("truetype");
-    }
+    @font-face { font-family: GuideSong; src: url("fonts/ba-ding-shi-wei-ti-16-17px-square.ttf") format("truetype"); }
+    @font-face { font-family: GuidePixel; src: url("fonts/poxiao-pixel-12px-square.ttf") format("truetype"); }
+    @font-face { font-family: GuideTiny; src: url("fonts/tinypixel-7px-square.ttf") format("truetype"); }
     html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; image-rendering: pixelated; }
     body {
-      position: relative;
-      background: transparent;
-      color: #1c0606;
-      font-family: "GalleryZhaohua", "SimSun", "Noto Serif CJK SC", serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: relative; background: transparent; color: #2a2a2a;
+      font-family: "GuidePixel", "SimSun", monospace;
+      display: flex; align-items: center; justify-content: center;
     }
-    #rareStage { position: relative; width: 1650px; height: 1093px; flex-grow: 0; flex-shrink: 0; }
-    /* 入场动画见 JS playEntry()：从 -24px 下移落位（AUI 忽略 transform，opacity 淡入已按需求弃用）。 */
+    #stage { position: relative; width: 800px; height: 480px; flex-grow: 0; flex-shrink: 0; }
     .placed { position: absolute; box-sizing: border-box; z-index: 1; }
-    img { display: block; flex-grow: 0; flex-shrink: 0; }
+    img, texture { display: block; flex-grow: 0; flex-shrink: 0; }
     .decoration { pointer-events: none; }
-    /* 设计稿层级：纸面盖在页签之上——非当前页签沉到纸底只露一截；页签 z0、纸面 z1。 */
     #paper { z-index: 1; }
     .tab { overflow: hidden; cursor: pointer; z-index: 0; }
-    .tab:hover { opacity: 0.9; }
-    /* 页签阴影条：贴在纸顶线（y=70）上缘、盖在页签上方。 */
-    #charTabShadow { z-index: 2; }
-    #rareTabShadow { z-index: 2; }
-    #closeBtn { color: #933434; cursor: pointer; text-align: center; z-index: 3; }
-    #closeBtn:hover { color: #1c0606; }
-    /* 左栏列表：3 列卡片网格（flex wrap，AUI grid 有 bug）；卡片=设计稿 167×282 卡框图，
-       选中态叠橙色渐变层 rare_sel.png（设计稿 vec-rectangle-cYI-3 的实图化）。
-       容器宽 529 = 3×167+2×12+4 余量，规避 AUI flex wrap“子项+gap 恰等于容器宽即换行”临界 bug。 */
-    #listBox { overflow-y: auto; overflow-x: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; }
-    .lcell {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      box-sizing: border-box;
-      cursor: pointer;
-      flex-grow: 0;
-      flex-shrink: 0;
-      background-size: 100% 100%;
-      background-repeat: no-repeat;
-    }
-    .lsel { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
-    .lslot, .lname, .lhearts { position: relative; z-index: 2; }
-    .lslot {
-      flex-grow: 0;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .lname { font-weight: bold; color: #121212; white-space: nowrap; text-align: center; flex-grow: 0; flex-shrink: 0; }
-    .lhearts { display: flex; justify-content: center; flex-grow: 0; flex-shrink: 0; }
-    .lhearts img { margin-right: 2px; }
-    #listEmpty { color: #9d6f6f; text-align: center; }
-    /* 滚动条滑块盖在轨道之上。 */
-    #scrollThumb { z-index: 2; }
-    /* 轨道=设计稿纯线段（实色）。隐藏默认滚动条禁用 scrollbar-width:none——1.2.7 该属性会走
-       ScrollModel.isScrollbarHidden → getScrollbarPseudoStyles，元素未定义 ::-webkit-scrollbar
-       伪样式时表为 null 直接 NPE 崩渲染线程（crash-2026-10-19_01.21.56）；改设计稿同款的伪选择器写法。 */
+    #closeBtn { overflow: hidden; cursor: pointer; z-index: 0; }
+    /* 左栏列表：行 relative 流式排布（保证 scrollHeight），行内元素 absolute。 */
+    #listBox { overflow-y: auto; overflow-x: hidden; z-index: 2; }
     #listBox::-webkit-scrollbar { display: none; }
-    #rName { font-weight: bold; color: #1b0505; line-height: 1.1; white-space: nowrap; }
-    #rAffNum { font-family: "GalleryKinghwa", "Times New Roman", serif; color: #6f4646; }
-    #rAffMax { font-family: "GalleryKinghwa", "Times New Roman", serif; color: #cdb391; }
-    .fact-label { color: #6f4646; }
-    .fact-value { font-weight: bold; color: #1c0606; white-space: nowrap; }
-    .section-title { color: #933434; font-weight: bold; }
-    #rDesc { line-height: 1.6; white-space: pre-wrap; overflow-y: auto; color: #1c0606; }
-    #payTitle { color: #513737; }
-    .trow {
-      display: flex;
-      align-items: center;
-      box-sizing: border-box;
-      background-repeat: no-repeat;
+    .lrow {
+      position: relative; box-sizing: border-box; cursor: pointer;
+      background-size: 100% 100%; background-repeat: no-repeat;
     }
-    .thwrap { display: flex; flex-grow: 0; flex-shrink: 0; }
-    .thwrap img { margin-right: 2px; }
-    .ttxt { color: #9d6f6f; white-space: nowrap; flex-grow: 0; flex-shrink: 0; }
-    /* 专属饰品领取行：文案+物品图标横排；灰显/已领由行 opacity 承担（AUI 不支持 filter） */
-    .ctxt { color: #513737; font-weight: bold; white-space: nowrap; flex-grow: 0; flex-shrink: 0; }
-    .cwrap { display: flex; align-items: center; justify-content: center; flex-grow: 0; flex-shrink: 0; }
-    /* 掉落槽组：从右往左排（row-reverse），0 号槽贴右缘顶格；隐藏槽不占位，余下物品仍右对齐。
-       槽间距由 layoutPage 按序号写 margin-right（0 号 0、其余 8），不用 CSS 统一 margin。 */
-    .dslots { display: flex; flex-direction: row-reverse; flex-grow: 0; flex-shrink: 0; }
-    .dslot {
-      position: relative;
-      flex-grow: 0;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    /* 数量徽章：半透明灰底单色渐变（AUI 实色块级背景多实例不稳定，走渐变路径）。 */
-    .cnt {
-      position: absolute;
-      background: linear-gradient(rgba(72, 72, 72, 0.67), rgba(72, 72, 72, 0.67));
-      color: #ebebeb;
-      text-align: center;
-    }
-    /* <item> 扩展元素无固有尺寸，宽高与缩放由 layoutPage 按 pageScale 写入。 */
-    item { display: inline-block; }
-    /* 稀客图标改用 <texture>（fumo mod 槽位贴图），宽高由 applyRowStyle 写入。 */
+    .lrow texture { position: absolute; pointer-events: none; }
+    .lname { position: absolute; font-family: "GuideSong", "SimSun", serif; color: #0e1335; font-weight: bold; white-space: nowrap; }
+    .lh { position: absolute; pointer-events: none; }
+    .rwrap { position: absolute; }
+    .rslot { position: absolute; left: 0; top: 0; pointer-events: none; }
+    .rwrap item { position: absolute; z-index: 1; }
+    .rcnt { position: absolute; font-family: "GuideTiny", monospace; color: #ffffff; text-align: center; pointer-events: none; z-index: 2; }
+    #listEmpty { position: absolute; color: #9d6f6f; text-align: center; font-family: "GuidePixel", monospace; }
+    #fadeMask, #fadeMaskTop { z-index: 3; }
+    #scrollThumb { z-index: 4; }
+    /* 右栏详情 */
+    #rName { font-family: "GuideSong", "SimSun", serif; color: #0e1335; font-weight: bold; line-height: 1.05; white-space: nowrap; z-index: 2; }
+    #rNameEn { font-family: "GuideSong", "Times New Roman", serif; color: #c7b7b3; font-weight: bold; line-height: 1.05; white-space: nowrap; z-index: 2; }
+    .bheart { z-index: 2; }
+    #rAffNum { font-family: "GuidePixel", monospace; color: #c77442; text-align: right; z-index: 2; }
+    .fact-value { font-family: "GuidePixel", monospace; color: #2a2a2a; text-align: right; white-space: nowrap; z-index: 2; }
+    #rDesc { font-family: "GuidePixel", monospace; color: #2a2a2a; line-height: 1.7; white-space: pre-wrap; overflow-y: auto; z-index: 2; }
+    #rDesc::-webkit-scrollbar { display: none; }
+    /* 报酬档 */
+    .trow { position: absolute; box-sizing: border-box; background-size: 100% 100%; background-repeat: no-repeat; z-index: 2; }
+    .th { position: absolute; pointer-events: none; }
+    .ttxt { position: absolute; font-family: "GuidePixel", monospace; color: #48230c; white-space: nowrap; }
+    .dslot { position: absolute; }
+    .dsbg { position: absolute; left: 0; top: 0; pointer-events: none; }
+    .dslot item { position: absolute; z-index: 1; }
+    .cnt { position: absolute; font-family: "GuideTiny", monospace; color: #ffffff; text-align: center; pointer-events: none; z-index: 2; }
+    /* 额外奖励领取 */
+    #claimRow { position: absolute; box-sizing: border-box; z-index: 2; }
+    #claimImg { position: absolute; pointer-events: none; }
+    #claimTxt { position: absolute; font-family: "GuidePixel", monospace; color: #8a6a5a; white-space: nowrap; }
+    #claimWrap { position: absolute; }
+    #claimSlotImg { position: absolute; left: 0; top: 0; pointer-events: none; }
+    #claimItem { position: absolute; z-index: 1; }
+    #claimCnt { position: absolute; font-family: "GuideTiny", monospace; color: #ffffff; text-align: center; pointer-events: none; z-index: 2; }
+    item { display: inline-block; pointer-events: none; }
     texture { display: inline-block; pointer-events: none; }
   </style>
 </head>
 <body>
-  <div id="rareStage">
-    <img class="placed decoration" id="paper" src="rare_paper.png" alt="">
-    <div class="placed tab" id="characterTab" title="返回人物图鉴">
-      <img id="characterTabImg" class="decoration" src="tab_character_v2.png" alt="角色">
-    </div>
-    <div class="placed tab" id="rareTab" title="稀客好感度">
-      <img id="rareTabImg" class="decoration" src="tab_rare_v2.png" alt="稀客">
-    </div>
-    <!-- 页签阴影：纸顶线上、盖在对应页签上方（z 高于纸面与页签） -->
-    <img class="placed decoration" id="charTabShadow" src="tab_character_shadow.png" alt="">
-    <img class="placed decoration" id="rareTabShadow" src="tab_rare_shadow.png" alt="">
-    <div class="placed" id="closeBtn" title="关闭">×</div>
+  <div id="stage">
+    <img class="placed decoration" id="paper" src="images/illustrated_guide/rare_customers/bg.png" alt="">
+    <div class="placed tab" id="characterTab" title="返回人物图鉴"><img id="characterTabImg" class="decoration" src="images/illustrated_guide/tab_characters.png" alt="角色"></div>
+    <div class="placed tab" id="rareTab" title="稀客好感度"><img id="rareTabImg" class="decoration" src="images/illustrated_guide/tab_rare_customers.png" alt="稀客"></div>
+    <div class="placed" id="closeBtn" title="关闭"><img id="closeImg" class="decoration" src="images/illustrated_guide/tag_close.png" alt="关闭"></div>
 
-    <!-- 左栏：10 个静态行槽，不动态增删节点 -->
     <div class="placed" id="listBox">
-      <div class="lcell" id="row0" style="display:none;"><img class="lsel" id="sel0" src="rare_select.png" style="display:none;"><div class="lslot" id="ls0"><texture id="ric0" /></div><div class="lname" id="cname0"></div><div class="lhearts" id="lh0"><img id="rh0_0"><img id="rh0_1"><img id="rh0_2"></div></div>
-      <div class="lcell" id="row1" style="display:none;"><img class="lsel" id="sel1" src="rare_select.png" style="display:none;"><div class="lslot" id="ls1"><texture id="ric1" /></div><div class="lname" id="cname1"></div><div class="lhearts" id="lh1"><img id="rh1_0"><img id="rh1_1"><img id="rh1_2"></div></div>
-      <div class="lcell" id="row2" style="display:none;"><img class="lsel" id="sel2" src="rare_select.png" style="display:none;"><div class="lslot" id="ls2"><texture id="ric2" /></div><div class="lname" id="cname2"></div><div class="lhearts" id="lh2"><img id="rh2_0"><img id="rh2_1"><img id="rh2_2"></div></div>
-      <div class="lcell" id="row3" style="display:none;"><img class="lsel" id="sel3" src="rare_select.png" style="display:none;"><div class="lslot" id="ls3"><texture id="ric3" /></div><div class="lname" id="cname3"></div><div class="lhearts" id="lh3"><img id="rh3_0"><img id="rh3_1"><img id="rh3_2"></div></div>
-      <div class="lcell" id="row4" style="display:none;"><img class="lsel" id="sel4" src="rare_select.png" style="display:none;"><div class="lslot" id="ls4"><texture id="ric4" /></div><div class="lname" id="cname4"></div><div class="lhearts" id="lh4"><img id="rh4_0"><img id="rh4_1"><img id="rh4_2"></div></div>
-      <div class="lcell" id="row5" style="display:none;"><img class="lsel" id="sel5" src="rare_select.png" style="display:none;"><div class="lslot" id="ls5"><texture id="ric5" /></div><div class="lname" id="cname5"></div><div class="lhearts" id="lh5"><img id="rh5_0"><img id="rh5_1"><img id="rh5_2"></div></div>
-      <div class="lcell" id="row6" style="display:none;"><img class="lsel" id="sel6" src="rare_select.png" style="display:none;"><div class="lslot" id="ls6"><texture id="ric6" /></div><div class="lname" id="cname6"></div><div class="lhearts" id="lh6"><img id="rh6_0"><img id="rh6_1"><img id="rh6_2"></div></div>
-      <div class="lcell" id="row7" style="display:none;"><img class="lsel" id="sel7" src="rare_select.png" style="display:none;"><div class="lslot" id="ls7"><texture id="ric7" /></div><div class="lname" id="cname7"></div><div class="lhearts" id="lh7"><img id="rh7_0"><img id="rh7_1"><img id="rh7_2"></div></div>
-      <div class="lcell" id="row8" style="display:none;"><img class="lsel" id="sel8" src="rare_select.png" style="display:none;"><div class="lslot" id="ls8"><texture id="ric8" /></div><div class="lname" id="cname8"></div><div class="lhearts" id="lh8"><img id="rh8_0"><img id="rh8_1"><img id="rh8_2"></div></div>
-      <div class="lcell" id="row9" style="display:none;"><img class="lsel" id="sel9" src="rare_select.png" style="display:none;"><div class="lslot" id="ls9"><texture id="ric9" /></div><div class="lname" id="cname9"></div><div class="lhearts" id="lh9"><img id="rh9_0"><img id="rh9_1"><img id="rh9_2"></div></div>
+      <div class="lrow" id="row0" style="display:none;"><texture id="ric0" src="images/illustrated_guide/rare_customers/reward_container.png" /><div class="lname" id="cname0"></div><img class="lh" id="rh0_0" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh0_1" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh0_2" src="images/illustrated_guide/rare_customers/herat_empty.png"><div class="rwrap" id="rwrap0_0"><img class="rslot" id="rslot0_0" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi0_0"></item><div class="rcnt" id="rdt0_0"></div></div><div class="rwrap" id="rwrap0_1"><img class="rslot" id="rslot0_1" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi0_1"></item><div class="rcnt" id="rdt0_1"></div></div></div>
+      <div class="lrow" id="row1" style="display:none;"><texture id="ric1" src="images/illustrated_guide/rare_customers/reward_container.png" /><div class="lname" id="cname1"></div><img class="lh" id="rh1_0" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh1_1" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh1_2" src="images/illustrated_guide/rare_customers/herat_empty.png"><div class="rwrap" id="rwrap1_0"><img class="rslot" id="rslot1_0" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi1_0"></item><div class="rcnt" id="rdt1_0"></div></div><div class="rwrap" id="rwrap1_1"><img class="rslot" id="rslot1_1" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi1_1"></item><div class="rcnt" id="rdt1_1"></div></div></div>
+      <div class="lrow" id="row2" style="display:none;"><texture id="ric2" src="images/illustrated_guide/rare_customers/reward_container.png" /><div class="lname" id="cname2"></div><img class="lh" id="rh2_0" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh2_1" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh2_2" src="images/illustrated_guide/rare_customers/herat_empty.png"><div class="rwrap" id="rwrap2_0"><img class="rslot" id="rslot2_0" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi2_0"></item><div class="rcnt" id="rdt2_0"></div></div><div class="rwrap" id="rwrap2_1"><img class="rslot" id="rslot2_1" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi2_1"></item><div class="rcnt" id="rdt2_1"></div></div></div>
+      <div class="lrow" id="row3" style="display:none;"><texture id="ric3" src="images/illustrated_guide/rare_customers/reward_container.png" /><div class="lname" id="cname3"></div><img class="lh" id="rh3_0" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh3_1" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh3_2" src="images/illustrated_guide/rare_customers/herat_empty.png"><div class="rwrap" id="rwrap3_0"><img class="rslot" id="rslot3_0" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi3_0"></item><div class="rcnt" id="rdt3_0"></div></div><div class="rwrap" id="rwrap3_1"><img class="rslot" id="rslot3_1" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi3_1"></item><div class="rcnt" id="rdt3_1"></div></div></div>
+      <div class="lrow" id="row4" style="display:none;"><texture id="ric4" src="images/illustrated_guide/rare_customers/reward_container.png" /><div class="lname" id="cname4"></div><img class="lh" id="rh4_0" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh4_1" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh4_2" src="images/illustrated_guide/rare_customers/herat_empty.png"><div class="rwrap" id="rwrap4_0"><img class="rslot" id="rslot4_0" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi4_0"></item><div class="rcnt" id="rdt4_0"></div></div><div class="rwrap" id="rwrap4_1"><img class="rslot" id="rslot4_1" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi4_1"></item><div class="rcnt" id="rdt4_1"></div></div></div>
+      <div class="lrow" id="row5" style="display:none;"><texture id="ric5" src="images/illustrated_guide/rare_customers/reward_container.png" /><div class="lname" id="cname5"></div><img class="lh" id="rh5_0" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh5_1" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh5_2" src="images/illustrated_guide/rare_customers/herat_empty.png"><div class="rwrap" id="rwrap5_0"><img class="rslot" id="rslot5_0" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi5_0"></item><div class="rcnt" id="rdt5_0"></div></div><div class="rwrap" id="rwrap5_1"><img class="rslot" id="rslot5_1" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi5_1"></item><div class="rcnt" id="rdt5_1"></div></div></div>
+      <div class="lrow" id="row6" style="display:none;"><texture id="ric6" src="images/illustrated_guide/rare_customers/reward_container.png" /><div class="lname" id="cname6"></div><img class="lh" id="rh6_0" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh6_1" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh6_2" src="images/illustrated_guide/rare_customers/herat_empty.png"><div class="rwrap" id="rwrap6_0"><img class="rslot" id="rslot6_0" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi6_0"></item><div class="rcnt" id="rdt6_0"></div></div><div class="rwrap" id="rwrap6_1"><img class="rslot" id="rslot6_1" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi6_1"></item><div class="rcnt" id="rdt6_1"></div></div></div>
+      <div class="lrow" id="row7" style="display:none;"><texture id="ric7" src="images/illustrated_guide/rare_customers/reward_container.png" /><div class="lname" id="cname7"></div><img class="lh" id="rh7_0" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh7_1" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh7_2" src="images/illustrated_guide/rare_customers/herat_empty.png"><div class="rwrap" id="rwrap7_0"><img class="rslot" id="rslot7_0" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi7_0"></item><div class="rcnt" id="rdt7_0"></div></div><div class="rwrap" id="rwrap7_1"><img class="rslot" id="rslot7_1" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi7_1"></item><div class="rcnt" id="rdt7_1"></div></div></div>
+      <div class="lrow" id="row8" style="display:none;"><texture id="ric8" src="images/illustrated_guide/rare_customers/reward_container.png" /><div class="lname" id="cname8"></div><img class="lh" id="rh8_0" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh8_1" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh8_2" src="images/illustrated_guide/rare_customers/herat_empty.png"><div class="rwrap" id="rwrap8_0"><img class="rslot" id="rslot8_0" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi8_0"></item><div class="rcnt" id="rdt8_0"></div></div><div class="rwrap" id="rwrap8_1"><img class="rslot" id="rslot8_1" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi8_1"></item><div class="rcnt" id="rdt8_1"></div></div></div>
+      <div class="lrow" id="row9" style="display:none;"><texture id="ric9" src="images/illustrated_guide/rare_customers/reward_container.png" /><div class="lname" id="cname9"></div><img class="lh" id="rh9_0" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh9_1" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="lh" id="rh9_2" src="images/illustrated_guide/rare_customers/herat_empty.png"><div class="rwrap" id="rwrap9_0"><img class="rslot" id="rslot9_0" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi9_0"></item><div class="rcnt" id="rdt9_0"></div></div><div class="rwrap" id="rwrap9_1"><img class="rslot" id="rslot9_1" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="rdi9_1"></item><div class="rcnt" id="rdt9_1"></div></div></div>
       <div id="listEmpty" style="display:none;">该维度暂无稀客配置</div>
     </div>
-    <img class="placed decoration" id="divider" src="rare_scroll_track.png" alt="">
-    <!-- 自定义滚动条滑块：wrapper 只改 top（不碰 img 节点，避免重写 style 闪烁），菱形标原比例不拉伸 -->
-    <div class="placed" id="scrollThumb" style="display:none;"><img id="scrollThumbImg" src="rare_scroll_knob.png" alt=""></div>
+    <img class="placed decoration" id="fadeMaskTop" src="images/illustrated_guide/rare_customers/customer_list_fade_mask.png" alt="">
+    <img class="placed decoration" id="fadeMask" src="images/illustrated_guide/rare_customers/customer_list_fade_mask.png" alt="">
+    <div class="placed" id="scrollThumb" style="display:none;"><img id="scrollThumbImg" class="decoration" src="images/illustrated_guide/rare_customers/scroll_bar_handle.png" alt=""></div>
 
-    <!-- 右栏：选中稀客详情 -->
     <div class="placed" id="rName">稀客情报</div>
-    <img class="placed decoration" id="bh0" src="rare_heart_empty.png" alt="">
-    <img class="placed decoration" id="bh1" src="rare_heart_empty.png" alt="">
-    <img class="placed decoration" id="bh2" src="rare_heart_empty.png" alt="">
+    <div class="placed" id="rNameEn"></div>
+    <img class="placed decoration bheart" id="bh0" src="images/illustrated_guide/rare_customers/herat_empty.png" alt="">
+    <img class="placed decoration bheart" id="bh1" src="images/illustrated_guide/rare_customers/herat_empty.png" alt="">
+    <img class="placed decoration bheart" id="bh2" src="images/illustrated_guide/rare_customers/herat_empty.png" alt="">
     <div class="placed" id="rAffNum">-</div>
-    <div class="placed" id="rAffMax"></div>
-    <div class="placed fact-label" id="fRaceL">种族</div>
     <div class="placed fact-value" id="rRaceV">-</div>
-    <div class="placed fact-label" id="fWorkL">初登场</div>
     <div class="placed fact-value" id="rWorkV">-</div>
-    <div class="placed fact-label" id="fDimL">出现维度</div>
     <div class="placed fact-value" id="rDimV">-</div>
-    <div class="placed section-title" id="descTitle">简介</div>
     <div class="placed" id="rDesc">点击左侧稀客查看设定。</div>
-    <div class="placed" id="payTitle">报酬</div>
-    <div class="placed trow" id="tier0" style="display:none;">
-      <div class="thwrap" id="tw0"><img id="th0_0"><img id="th0_1"><img id="th0_2"></div>
-      <div class="ttxt" id="thtxt0"></div>
-      <div class="dslots" id="ds0">
-        <div class="dslot" id="drop0_0" style="display:none;"><item id="di0_0"></item><div class="cnt" id="dt0_0"></div></div>
-        <div class="dslot" id="drop0_1" style="display:none;"><item id="di0_1"></item><div class="cnt" id="dt0_1"></div></div>
-        <div class="dslot" id="drop0_2" style="display:none;"><item id="di0_2"></item><div class="cnt" id="dt0_2"></div></div>
-        <div class="dslot" id="drop0_3" style="display:none;"><item id="di0_3"></item><div class="cnt" id="dt0_3"></div></div>
-      </div>
-    </div>
-    <div class="placed trow" id="tier1" style="display:none;">
-      <div class="thwrap" id="tw1"><img id="th1_0"><img id="th1_1"><img id="th1_2"></div>
-      <div class="ttxt" id="thtxt1"></div>
-      <div class="dslots" id="ds1">
-        <div class="dslot" id="drop1_0" style="display:none;"><item id="di1_0"></item><div class="cnt" id="dt1_0"></div></div>
-        <div class="dslot" id="drop1_1" style="display:none;"><item id="di1_1"></item><div class="cnt" id="dt1_1"></div></div>
-        <div class="dslot" id="drop1_2" style="display:none;"><item id="di1_2"></item><div class="cnt" id="dt1_2"></div></div>
-        <div class="dslot" id="drop1_3" style="display:none;"><item id="di1_3"></item><div class="cnt" id="dt1_3"></div></div>
-      </div>
-    </div>
-    <div class="placed trow" id="tier2" style="display:none;">
-      <div class="thwrap" id="tw2"><img id="th2_0"><img id="th2_1"><img id="th2_2"></div>
-      <div class="ttxt" id="thtxt2"></div>
-      <div class="dslots" id="ds2">
-        <div class="dslot" id="drop2_0" style="display:none;"><item id="di2_0"></item><div class="cnt" id="dt2_0"></div></div>
-        <div class="dslot" id="drop2_1" style="display:none;"><item id="di2_1"></item><div class="cnt" id="dt2_1"></div></div>
-        <div class="dslot" id="drop2_2" style="display:none;"><item id="di2_2"></item><div class="cnt" id="dt2_2"></div></div>
-        <div class="dslot" id="drop2_3" style="display:none;"><item id="di2_3"></item><div class="cnt" id="dt2_3"></div></div>
-      </div>
-    </div>
-    <div class="placed trow" id="tier3" style="display:none;">
-      <div class="thwrap" id="tw3"><img id="th3_0"><img id="th3_1"><img id="th3_2"></div>
-      <div class="ttxt" id="thtxt3"></div>
-      <div class="dslots" id="ds3">
-        <div class="dslot" id="drop3_0" style="display:none;"><item id="di3_0"></item><div class="cnt" id="dt3_0"></div></div>
-        <div class="dslot" id="drop3_1" style="display:none;"><item id="di3_1"></item><div class="cnt" id="dt3_1"></div></div>
-        <div class="dslot" id="drop3_2" style="display:none;"><item id="di3_2"></item><div class="cnt" id="dt3_2"></div></div>
-        <div class="dslot" id="drop3_3" style="display:none;"><item id="di3_3"></item><div class="cnt" id="dt3_3"></div></div>
-      </div>
-    </div>
-    <!-- 专属饰品领取行：好感度达到阈值可领一次；未达标灰显、可领橙条、已领灰条「已领取」 -->
-    <div class="placed trow" id="claimRow" style="display:none;">
-      <div class="ctxt" id="claimLabel"></div>
-      <div class="cwrap" id="claimWrap"><item id="claimItem"></item></div>
+
+    <div class="trow" id="tier0" style="display:none;"><img class="th" id="th0_0" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="th" id="th0_1" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="th" id="th0_2" src="images/illustrated_guide/rare_customers/herat_empty.png"><div class="ttxt" id="thtxt0"></div><div class="dslot" id="drop0_0" style="display:none;"><img class="dsbg" id="dsbg0_0" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="di0_0"></item><div class="cnt" id="dt0_0"></div></div><div class="dslot" id="drop0_1" style="display:none;"><img class="dsbg" id="dsbg0_1" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="di0_1"></item><div class="cnt" id="dt0_1"></div></div><div class="dslot" id="drop0_2" style="display:none;"><img class="dsbg" id="dsbg0_2" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="di0_2"></item><div class="cnt" id="dt0_2"></div></div><div class="dslot" id="drop0_3" style="display:none;"><img class="dsbg" id="dsbg0_3" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="di0_3"></item><div class="cnt" id="dt0_3"></div></div></div>
+    <div class="trow" id="tier1" style="display:none;"><img class="th" id="th1_0" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="th" id="th1_1" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="th" id="th1_2" src="images/illustrated_guide/rare_customers/herat_empty.png"><div class="ttxt" id="thtxt1"></div><div class="dslot" id="drop1_0" style="display:none;"><img class="dsbg" id="dsbg1_0" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="di1_0"></item><div class="cnt" id="dt1_0"></div></div><div class="dslot" id="drop1_1" style="display:none;"><img class="dsbg" id="dsbg1_1" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="di1_1"></item><div class="cnt" id="dt1_1"></div></div><div class="dslot" id="drop1_2" style="display:none;"><img class="dsbg" id="dsbg1_2" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="di1_2"></item><div class="cnt" id="dt1_2"></div></div><div class="dslot" id="drop1_3" style="display:none;"><img class="dsbg" id="dsbg1_3" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="di1_3"></item><div class="cnt" id="dt1_3"></div></div></div>
+    <div class="trow" id="tier2" style="display:none;"><img class="th" id="th2_0" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="th" id="th2_1" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="th" id="th2_2" src="images/illustrated_guide/rare_customers/herat_empty.png"><div class="ttxt" id="thtxt2"></div><div class="dslot" id="drop2_0" style="display:none;"><img class="dsbg" id="dsbg2_0" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="di2_0"></item><div class="cnt" id="dt2_0"></div></div><div class="dslot" id="drop2_1" style="display:none;"><img class="dsbg" id="dsbg2_1" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="di2_1"></item><div class="cnt" id="dt2_1"></div></div><div class="dslot" id="drop2_2" style="display:none;"><img class="dsbg" id="dsbg2_2" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="di2_2"></item><div class="cnt" id="dt2_2"></div></div><div class="dslot" id="drop2_3" style="display:none;"><img class="dsbg" id="dsbg2_3" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="di2_3"></item><div class="cnt" id="dt2_3"></div></div></div>
+    <div class="trow" id="tier3" style="display:none;"><img class="th" id="th3_0" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="th" id="th3_1" src="images/illustrated_guide/rare_customers/herat_empty.png"><img class="th" id="th3_2" src="images/illustrated_guide/rare_customers/herat_empty.png"><div class="ttxt" id="thtxt3"></div><div class="dslot" id="drop3_0" style="display:none;"><img class="dsbg" id="dsbg3_0" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="di3_0"></item><div class="cnt" id="dt3_0"></div></div><div class="dslot" id="drop3_1" style="display:none;"><img class="dsbg" id="dsbg3_1" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="di3_1"></item><div class="cnt" id="dt3_1"></div></div><div class="dslot" id="drop3_2" style="display:none;"><img class="dsbg" id="dsbg3_2" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="di3_2"></item><div class="cnt" id="dt3_2"></div></div><div class="dslot" id="drop3_3" style="display:none;"><img class="dsbg" id="dsbg3_3" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="di3_3"></item><div class="cnt" id="dt3_3"></div></div></div>
+
+    <div id="claimRow" style="display:none;">
+      <img id="claimImg" src="images/illustrated_guide/rare_customers/extra_rewards.png" alt="额外奖励">
+      <div id="claimTxt" style="display:none;">已领取</div>
+      <div id="claimWrap"><img id="claimSlotImg" src="images/illustrated_guide/rare_customers/reward_container.png"><item id="claimItem"></item><div id="claimCnt">1</div></div>
     </div>
   </div>
 
   <script>
     var McClient = Java.loadClass("net.minecraft.client.Minecraft");
     var ApricityUIRef = Java.loadClass("com.sighs.apricityui.ApricityUI");
+    var RC = "images/illustrated_guide/rare_customers/";
+    var HEART_F = RC + "heart_filled.png";
+    var HEART_E = RC + "herat_empty.png";
 
     var VIEW = null;
-    var MAX_CARDS = 10;
-    var MAX_TIERS = 4;
-    var MAX_DROPS = 4;
+    var MAX_CARDS = 10, MAX_TIERS = 4, MAX_DROPS = 4;
     var selectedIdx = -1;
     var pageScale = 1;
     var emptyVisible = false;
@@ -247,276 +149,275 @@
       "minecraft:the_nether": "下界",
       "ad_astra:moon": "月球"
     };
+    // 罗马音（姓在前，与服务端稀客 id 对应；客户端读不到 server 定义，本地映射）
+    var ROMAJI = {
+      rare_yukari: "Yakumo Yukari", rare_aunn: "Komano Aunn", rare_yuyuko: "Saigyouji Yuyuko",
+      rare_youmu: "Konpaku Youmu", rare_remilia: "Remilia Scarlet", rare_yuka: "Kazami Yuuka",
+      rare_aya: "Shameimaru Aya", rare_nitori: "Kawashiro Nitori", rare_satori: "Komeiji Satori",
+      rare_komachi: "Onozuka Komachi", rare_shikieiki: "Yamaxanadu Shikieiki", rare_rin: "Kaenbyou Rin",
+      rare_utsuho: "Reiuji Utsuho", rare_parsee: "Mizuhashi Parsee", rare_yamame: "Kurodani Yamame",
+      rare_kisume: "Kisume", rare_seiga: "Kaku Seiga"
+    };
 
-    // 行/档/掉落槽显隐与选中态：状态与布局分离，layoutPage 统一重写内联样式。
-    var rowState = [];
-    var tierState = [];
-    var dropState = [];
-    for (var s0 = 0; s0 < MAX_CARDS; s0++) rowState.push({ visible: false, active: false, lift: false, offset: 0, tw: null });
-    for (var s1 = 0; s1 < MAX_TIERS; s1++) {
-      tierState.push({ visible: false, unlocked: false });
-      dropState.push([false, false, false, false]);
-    }
-    // 领取行状态：mode 0=未达标灰显 1=可领取 2=已领取；样式由 layoutPage 统一重写
+    var rowState = [], tierState = [], dropState = [];
+    for (var s0 = 0; s0 < MAX_CARDS; s0++) rowState.push({ visible: false, active: false, lift: false, slots: [false, false] });
+    for (var s1 = 0; s1 < MAX_TIERS; s1++) { tierState.push({ visible: false, unlocked: false, count: 0 }); dropState.push([false, false, false, false]); }
     var claimState = { visible: false, mode: 0, itemVisible: false };
-    var claimBaseStyle = "display:none;";
 
-    function px(value) { return (value * pageScale).toFixed(3) + "px"; }
-    function sizeStyle(width, height) { return "width:" + px(width) + ";height:" + px(height) + ";"; }
-    function place(id, x, y, width, height, fontSize) {
-      var style = "left:" + px(x) + ";top:" + px(y) + ";" + sizeStyle(width, height);
-      if (fontSize) style += "font-size:" + px(fontSize) + ";";
-      document.getElementById(id).setAttribute("style", style);
+    function px(v) { return Math.round(v * pageScale) + "px"; }
+    function sizeStyle(w, h) { return "width:" + px(w) + ";height:" + px(h) + ";"; }
+    // AUI <item> 图标恒为 16 CSS px，中心在盒内 max(1,盒宽-16)/2+8 处。
+    // 设计稿：图标 16 逻辑像素嵌在 18x25 槽框内 (+1,+1)，计数条占底部 18..25。
+    // 只缩放图标本身：scale=pageScale 追平逻辑 16，反解 left/top 使图标中心落在槽内 (9,9)。
+    function iconStyle() {
+      var c = Math.max(1, parseFloat(px(16)) - 16) / 2 + 8;
+      var lt = (9 * pageScale - c) + "px";
+      return "left:" + lt + ";top:" + lt + ";" + sizeStyle(16, 16) +
+        "transform:scale(" + pageScale + ");transform-origin:" + c + "px " + c + "px;";
     }
-    function itemStyle(scale) { return sizeStyle(32, 32) + "transform:scale(" + scale + ");"; }
-
-    // ===== 动画：AUI 忽略 transform/transition；入场走 CSS opacity 关键帧（唯一可靠路径），
-    // 位移类 JS 逐帧但每帧只写单个行元素的 style（整棵重写会全页重排卡顿）=====
-    function tween(ms, fps, step, done) {
+    // 跨文档代号：AUI 换屏不派发 unload 且旧文档 DOM 仍可查，stage 判空停不掉僵尸定时器；
+    // 用共享 global 代号让旧页定时器在新页 eval 后下一 tick 自终
+    var UI_SHARED = (typeof global !== "undefined" && global) ? global : window;
+    var UI_GEN = (UI_SHARED.__auiUiGen = (UI_SHARED.__auiUiGen || 0) + 1);
+    var BOOTED = false;
+    function pageLive() { return pageAlive && UI_SHARED.__auiUiGen === UI_GEN && !!document.getElementById("stage"); }
+    console.log("[RARE-DIAG] eval gen=" + UI_GEN);
+    function place(id, x, y, w, h, fs) {
+      var s = "left:" + px(x) + ";top:" + px(y) + ";" + sizeStyle(w, h);
+      if (fs) s += "font-size:" + px(fs) + ";";
+      setStyle(id, s);
+    }
+    // 缺节点只降级外观：写路径抛错会卡死 AUI 鼠标 intercept（整页点击/悬停全死）
+    function setStyle(id, s) { var n = document.getElementById(id); if (n) n.setAttribute("style", s); }
+    function setText(id, s) { var n = document.getElementById(id); if (n) n.textContent = s; }
+    function setAttr(id, k, v) { var n = document.getElementById(id); if (n) n.setAttribute(k, v); }
+    // 节点缺失时跳过并留日志：AUI 解析异常可能丢节点，不能让单个缺节点中断 boot 冻死全部点击
+    function bind(id, ev, fn) {
+      var el = document.getElementById(id);
+      if (!el) { console.log("[RARE-UI] boot missing node: " + id); return null; }
+      el.addEventListener(ev, diagWrap(id, ev, fn));
+      return el;
+    }
+    // ===== 诊断：冻死取证。handler 异常被隔离不再中断 AUI 派发；事件流+心跳证明输入链断在哪 =====
+    var DIAG = { lastEvt: "-", lastEvtAt: 0, lastHover: "-", hb: null };
+    function dbg(msg) { console.log("[RARE-DIAG] " + msg); }
+    function diagWrap(id, ev, fn) {
+      return function (e) {
+        DIAG.lastEvt = ev + ":" + id; DIAG.lastEvtAt = Date.now();
+        dbg("wrap " + ev + ":" + id);
+        try { fn(e); } catch (err) {
+          dbg("HANDLER THROW ev=" + ev + " id=" + id + " err=" + err + (err && err.stack ? " stack=" + err.stack : ""));
+        }
+      };
+    }
+    function diagInput() {
+      var b = document.body;
+      ["mousedown", "mouseup", "click"].forEach(function (t) {
+        b.addEventListener(t, function (e) {
+          var n = e.target, id = n && n.id ? n.id : (n && n.className ? String(n.className) : "?");
+          DIAG.lastEvt = t + ":" + id; DIAG.lastEvtAt = Date.now();
+          dbg("evt " + t + " target=" + id);
+        }, true);
+      });
+      ["mouseover", "mouseenter"].forEach(function (t) {
+        b.addEventListener(t, function (e) {
+          var n = e.target, id = n && n.id ? n.id : (n && n.className ? String(n.className) : "?");
+          if (id !== DIAG.lastHover) { DIAG.lastHover = id; dbg("hover -> " + id + " via " + t); }
+        }, true);
+      });
+      b.addEventListener("mouseout", function () {
+        if (DIAG.lastHover !== "-") { dbg("hover leave " + DIAG.lastHover); DIAG.lastHover = "-"; }
+      }, true);
+    }
+    function diagHeartbeat() {
+      DIAG.hb = setInterval(function () {
+        if (!pageLive()) { clearInterval(DIAG.hb); dbg("heartbeat stop dead doc gen=" + UI_GEN); return; }
+        dbg("hb gen=" + UI_GEN + " booted=" + BOOTED + " elements=" + document.getElementsByTagName("*").length + " sel=" + selectedIdx +
+          " lastEvt=" + DIAG.lastEvt + " ageMs=" + (Date.now() - DIAG.lastEvtAt) + " hover=" + DIAG.lastHover);
+      }, 5000);
+    }
+    function tween(ms, step, done) {
       var t0 = Date.now();
       var h = setInterval(function () {
+        // AUI 换屏不派发 unload：死文档/旧代号上 tween 必须自终，避免调度器反复抛错
+        if (!pageLive()) { clearInterval(h); return; }
         var p = (Date.now() - t0) / ms;
         if (p >= 1) { p = 1; clearInterval(h); }
-        step(p);
+        step(1 - Math.pow(1 - p, 3));
         if (p === 1 && done) done();
-      }, fps);
+      }, 33);
       return h;
     }
-    function ease(p) { return 1 - Math.pow(1 - p, 3); }
 
-    // 页面切换入场：整体从 -24px 下移落位（~30fps、只写 top 单属性、一次性 220ms）。
-    var stageTop = -24;
-    function setStageStyle() {
-      document.getElementById("rareStage").setAttribute("style", sizeStyle(1650, 1093) + "top:" + px(stageTop) + ";");
-    }
-    function playEntry() {
-      tween(220, 33, function (p) {
-        stageTop = -24 * (1 - ease(p));
-        setStageStyle();
-      }, function () {
-        stageTop = 0;
-        setStageStyle();
-      });
-    }
+    // ===== 入场 =====
+    var pageAlive = true;
+    var stageTop = -12;
+    function setStageStyle() { setStyle("stage", sizeStyle(800, 480) + "top:" + px(stageTop) + ";"); }
+    function playEntry() { tween(220, function (e) { stageTop = -12 * (1 - e); setStageStyle(); }, function () { stageTop = 0; setStageStyle(); }); }
 
-    // ===== 页签悬浮上移：mouseenter/leave 触发 120ms 补间，每帧只写该页签一个元素 =====
+    // ===== 页签（稀客当前页抬高，角色沉底；hover 上移）=====
     var TABS = [
-      { id: "characterTab", x: 60, y: 45, w: 114, h: 70 },
-      { id: "rareTab", x: 187, y: 0, w: 114, h: 70 }
+      { id: "characterTab", img: "characterTabImg", x: 95, activeY: 24, idleY: 45, active: false },
+      { id: "rareTab", img: "rareTabImg", x: 150, activeY: 17, idleY: 45, active: true }
     ];
-    var tabLift = [0, 0];
-    var tabTw = [null, null];
+    var tabLift = [0, 0], tabTw = [null, null];
     function placeTab(k) {
-      var t = TABS[k];
-      place(t.id, t.x, t.y - tabLift[k], t.w, t.h);
+      var t = TABS[k], y = (t.active ? t.activeY : t.idleY) - tabLift[k];
+      place(t.id, t.x, y, 50, 59);
+      setStyle(t.img, sizeStyle(50, 59));
     }
     function hoverTab(k, on) {
+      if (TABS[k].active) return;
       if (tabTw[k]) clearInterval(tabTw[k]);
-      var from = tabLift[k], to = on ? Math.min(16, TABS[k].y) : 0;
-      tabTw[k] = tween(120, 33, function (p) {
-        tabLift[k] = from + (to - from) * ease(p);
-        placeTab(k);
-      }, function () {
-        tabTw[k] = null;
-        tabLift[k] = to;
-        placeTab(k);
-      });
+      var from = tabLift[k], to = on ? 16 : 0;
+      tabTw[k] = tween(120, function (e) { tabLift[k] = from + (to - from) * e; placeTab(k); }, function () { tabTw[k] = null; tabLift[k] = to; placeTab(k); });
     }
 
-    // 点击后单元格从 +10px 上移归位：每帧仅重写行元素自身。
-    function settleRow(i) {
-      var st = rowState[i];
-      if (st.tw) clearInterval(st.tw);
-      var rowEl = document.getElementById("row" + i);
-      st.tw = tween(180, 33, function (p) {
-        st.offset = 10 * (1 - ease(p));
-        rowEl.setAttribute("style", rowBoxStyle(i));
-      }, function () {
-        st.tw = null;
-        st.offset = 0;
-        rowEl.setAttribute("style", rowBoxStyle(i));
-      });
-    }
-
-    function rowBoxStyle(i) {
-      var st = rowState[i];
-      if (!st.visible) return "display:none;";
-      // 选中双圈边框由 ring 叠层 PNG 承担（不用 CSS border，避免盒模型错位）。
-      return "display:flex;width:" + px(167) + ";height:" + px(282) +
-        ";position:relative;top:" + px((st.lift ? -4 : 0) + (st.offset || 0)) +
-        ";background-image:url('rare_card.png');background-size:100% 100%;";
-    }
-
-    function applyRowStyle(i) {
-      var st = rowState[i];
-      document.getElementById("row" + i).setAttribute("style", rowBoxStyle(i));
-      if (!st.visible) return;
-      // 卡框 167×282；选中叠一体图 rare_select.png（双圈橙框+橙渐变）。
-      // 稀客图标 <texture> 120×120 居中于 lslot（fumo 槽位贴图 16×16 放大）；
-      // 姓名 228..247、爱心 251..275 ≤ 282。
-      document.getElementById("sel" + i).setAttribute("style",
-        (st.active ? "display:block;" : "display:none;") + "left:0;top:0;" + sizeStyle(167, 282));
-      document.getElementById("ls" + i).setAttribute("style", "margin-top:" + px(30) + ";" + sizeStyle(160, 160));
-      document.getElementById("ric" + i).setAttribute("style", sizeStyle(120, 120));
-      document.getElementById("cname" + i).setAttribute("style",
-        "margin-top:" + px(30) + ";" + sizeStyle(167, 19) + "font-size:" + px(18) + ";");
-      document.getElementById("lh" + i).setAttribute("style", "margin-top:" + px(4) + ";" + sizeStyle(79, 24));
+    function setHearts(prefix, n, big) {
+      var sz = big ? 18 : 11;
       for (var k = 0; k < 3; k++) {
-        document.getElementById("rh" + i + "_" + k).setAttribute("style", sizeStyle(25, 24));
+        var img = document.getElementById(prefix + k);
+        if (img) img.setAttribute("src", (k < n) ? HEART_F : HEART_E);
       }
     }
 
-    function applyTierStyle(t, baseStyle) {
-      var st = tierState[t];
-      var style = st.visible
-        ? "display:flex;background-image:url('" + (st.unlocked ? "rare_row_active.png" : "rare_row.png") +
-          "');background-size:100% 100%;"
-        : "display:none;";
-      document.getElementById("tier" + t).setAttribute("style", baseStyle + style);
+    // ===== 左栏行样式 =====
+    function applyRowStyle(i) {
+      var st = rowState[i], row = document.getElementById("row" + i);
+      if (!row) return;
+      if (!st.visible) { row.setAttribute("style", "display:none;"); return; }
+      row.setAttribute("style", "display:block;" + sizeStyle(194, 38) + "margin-bottom:" + px(7) +
+        ";top:" + px(st.lift ? -2 : 0) + ";background-image:url('" + RC + (st.active ? "customer_item_bg_active.png" : "customer_item_bg.png") + "');");
+      setStyle("ric" + i, "left:" + px(8) + ";top:" + px(4) + ";" + sizeStyle(30, 30));
+      var nm = (VIEW && VIEW.list && VIEW.list[i]) ? VIEW.list[i].name : "";
+      var nfs = nm.length > 6 ? Math.max(8, Math.floor(74 / nm.length)) : 13;
+      setStyle("cname" + i, "left:" + px(44) + ";top:" + px(6) + ";" + sizeStyle(77, 16) + "font-size:" + px(nfs) + ";");
+      for (var k = 0; k < 3; k++) setStyle("rh" + i + "_" + k, "left:" + px(44 + k * 13) + ";top:" + px(22) + ";" + sizeStyle(11, 11));
+      for (var s = 0; s < 2; s++) {
+        var wrap = document.getElementById("rwrap" + i + "_" + s);
+        if (!wrap) continue;
+        if (!st.slots[s]) { wrap.setAttribute("style", "display:none;"); continue; }
+        wrap.setAttribute("style", "display:block;left:" + px(s === 0 ? 145 : 167) + ";top:" + px(6) + ";" + sizeStyle(18, 25));
+        setStyle("rslot" + i + "_" + s, "left:0;top:0;" + sizeStyle(18, 25));
+        setStyle("rdi" + i + "_" + s, iconStyle());
+        setStyle("rdt" + i + "_" + s, "left:0;top:" + px(17) + ";" + sizeStyle(18, 7) + "font-size:" + px(7) + ";");
+      }
     }
 
-    // 领取行：可领取用 ACTIVE 橙条；未达标/已领取用普通条+opacity 灰显（AUI 不支持 filter 灰度）
-    function applyClaimStyle(baseStyle) {
+    // ===== 报酬档样式 =====
+    function applyTierStyle(t) {
+      var st = tierState[t], el = document.getElementById("tier" + t);
+      if (!el) return;
+      if (!st.visible) { el.setAttribute("style", "display:none;"); return; }
+      el.setAttribute("style", "display:block;left:" + px(327) + ";top:" + px(283 + t * 37) + ";" + sizeStyle(353, 32) +
+        ";background-image:url('" + RC + (st.unlocked ? "reward_item_bg_active.png" : "reward_item_bg.png") + "');");
+      for (var h = 0; h < 3; h++) setStyle("th" + t + "_" + h, "left:" + px(13 + h * 13) + ";top:" + px(3) + ";" + sizeStyle(11, 11));
+      setStyle("thtxt" + t, "left:" + px(13) + ";top:" + px(17) + ";" + sizeStyle(220, 14) + "font-size:" + px(12) + ";");
+      var n = st.count;
+      for (var d = 0; d < MAX_DROPS; d++) {
+        var slot = document.getElementById("drop" + t + "_" + d);
+        if (!slot) continue;
+        if (!dropState[t][d]) { slot.setAttribute("style", "display:none;"); continue; }
+        slot.setAttribute("style", "display:block;left:" + px(325 - (n - 1 - d) * 22) + ";top:" + px(3) + ";" + sizeStyle(18, 25));
+        setStyle("dsbg" + t + "_" + d, "left:0;top:0;" + sizeStyle(18, 25));
+        setStyle("di" + t + "_" + d, iconStyle());
+        setStyle("dt" + t + "_" + d, "left:0;top:" + px(17) + ";" + sizeStyle(18, 7) + "font-size:" + px(7) + ";");
+      }
+    }
+
+    // ===== 领取行样式 =====
+    function applyClaimStyle() {
       var el = document.getElementById("claimRow");
       if (!el) return;
-      if (!claimState.visible) {
-        claimBaseStyle = "display:none;";
-        el.setAttribute("style", claimBaseStyle);
-        return;
-      }
-      var bg = claimState.mode === 1 ? "rare_row_active.png" : "rare_row.png";
-      claimBaseStyle = baseStyle + "display:flex;background-image:url('" + bg + "');background-size:100% 100%;";
-      var extra = claimState.mode === 0 ? "opacity:0.45;" : (claimState.mode === 2 ? "opacity:0.6;" : "cursor:pointer;");
-      el.setAttribute("style", claimBaseStyle + extra);
-    }
-    function hoverClaim(on) {
-      var el = document.getElementById("claimRow");
-      if (!el || !claimState.visible || claimState.mode !== 1) return;
-      el.setAttribute("style", claimBaseStyle + (on ? "opacity:0.9;" : "") + "cursor:pointer;");
+      if (!claimState.visible) { el.setAttribute("style", "display:none;"); return; }
+      var op = claimState.mode === 0 ? "opacity:0.45;" : (claimState.mode === 2 ? "opacity:0.6;" : "");
+      var cur = claimState.mode === 1 ? "cursor:pointer;" : "";
+      el.setAttribute("style", "display:block;left:" + px(602) + ";top:" + px(250) + ";" + sizeStyle(76, 28) + op + cur);
+      setStyle("claimImg", (claimState.mode === 2 ? "display:none;" : "display:block;") + "left:0;top:" + px(14) + ";" + sizeStyle(46, 12));
+      setStyle("claimTxt", (claimState.mode === 2 ? "display:block;" : "display:none;") + "left:0;top:" + px(13) + ";" + sizeStyle(50, 14) + "font-size:" + px(12) + ";");
+      setStyle("claimWrap", "left:" + px(53) + ";top:" + px(2) + ";" + sizeStyle(18, 25));
+      setStyle("claimSlotImg", "left:0;top:0;" + sizeStyle(18, 25));
+      setStyle("claimItem", (claimState.itemVisible ? "display:block;" : "display:none;") + iconStyle());
+      setStyle("claimCnt", (claimState.itemVisible ? "display:block;" : "display:none;") + "left:0;top:" + px(17) + ";" + sizeStyle(18, 7) + "font-size:" + px(7) + ";");
     }
 
     function layoutPage() {
-      var width = Number(window.innerWidth);
-      var height = Number(window.innerHeight);
+      var width = Number(window.innerWidth), height = Number(window.innerHeight);
       if (width <= 0 || height <= 0) return;
-      // AUI 关闭/重建 Screen 后旧 resize 监听仍可能触发；节点不存在立即返回防崩客户端 tick。
-      if (!document.getElementById("rareStage")) return;
-      pageScale = Math.min(width / 1920, height / 1213);
+      if (!document.getElementById("stage")) return;
+      var raw = Math.min(width / 800, height / 480);
+      pageScale = raw;
       setStageStyle();
-      place("paper", 0, 70, 1650, 956);
-      placeTab(0);
-      placeTab(1);
-      document.getElementById("characterTabImg").setAttribute("style", sizeStyle(114, 210));
-      document.getElementById("rareTabImg").setAttribute("style", sizeStyle(114, 210));
-      place("charTabShadow", 60, 57, 114, 13);
-      place("rareTabShadow", 187, 56, 114, 14);
-      place("closeBtn", 1534, 119, 48, 48, 36);
-      // 容器 529 = 3×167+2×12+4 余量：AUI flex wrap 临界 bug（子项+gap 恰等于容器宽会提前换行），
-      // 留 4px 余量保证任意窗口比例下都一行三个；余量随 pageScale 等比缩放恒为正。
-      place("listBox", 101, 165, 529, 765);
-      var lb = document.getElementById("listBox");
-      lb.setAttribute("style", lb.getAttribute("style") + "gap:" + px(12) + ";");
+      place("paper", 80, 64, 640, 400);
+      placeTab(0); placeTab(1);
+      place("closeBtn", 655, 44, 50, 59);
+      setStyle("closeImg", sizeStyle(50, 59));
+      place("listBox", 118, 106, 194, 325);
       for (var i = 0; i < MAX_CARDS; i++) applyRowStyle(i);
-      document.getElementById("listEmpty").setAttribute("style",
-        (emptyVisible ? "display:block;" : "display:none;") + "width:" + px(529) +
-        ";font-size:" + px(20) + ";margin-top:" + px(40) + ";");
-      place("divider", 639, 165, 31, 765);
-      // 滑块菱形标尺寸只写一次（31×20 原比例），后续仅 wrapper 改 top
-      document.getElementById("scrollThumbImg").setAttribute("style", sizeStyle(31, 20));
-      place("rName", 726, 165, 783, 101, 96);
-      for (var b = 0; b < 3; b++) place("bh" + b, 1335 + b * 62, 165, 58, 54);
-      place("rAffNum", 1335, 221, 90, 52, 48);
-      place("rAffMax", 1427, 240, 90, 26, 20);
-      var labels = ["fRaceL", "fWorkL", "fDimL"];
-      var values = ["rRaceV", "rWorkV", "rDimV"];
-      for (var f = 0; f < 3; f++) {
-        var y = 352 + f * 42;
-        place(labels[f], 729, y, 110, 25, 20);
-        place(values[f], 855, y - 3, 240, 32, 24);
-      }
-      place("descTitle", 1207, 352, 60, 25, 20);
-      place("rDesc", 1207, 382, 300, 175, 20);
-      place("payTitle", 722, 562, 200, 43, 30);
-      for (var t = 0; t < MAX_TIERS; t++) {
-        var tierBase = "left:" + px(722) + ";top:" + px(609 + t * 91) + ";" + sizeStyle(749, 87);
-        applyTierStyle(t, tierBase);
-        document.getElementById("tw" + t).setAttribute("style", "margin-left:" + px(40) + ";" + sizeStyle(86, 26));
-        for (var th = 0; th < 3; th++) {
-          document.getElementById("th" + t + "_" + th).setAttribute("style", sizeStyle(26, 24));
-        }
-        document.getElementById("thtxt" + t).setAttribute("style", "margin-left:" + px(8) + ";" + sizeStyle(170, 24) + "font-size:" + px(18) + ";");
-        // 槽组右缘顶格：行宽 749 - 右内衬 32 - 槽组 324 - 左组 304 = 89 起排；row-reverse 下 0 号槽贴最右。
-        document.getElementById("ds" + t).setAttribute("style", "margin-left:" + px(89) + ";" + sizeStyle(324, 75));
-        for (var d = 0; d < MAX_DROPS; d++) {
-          document.getElementById("drop" + t + "_" + d).setAttribute("style",
-            (dropState[t][d] ? "display:flex;" : "display:none;") + sizeStyle(75, 75) +
-            ";margin-right:" + px(d === 0 ? 0 : 8) + ";");
-          document.getElementById("di" + t + "_" + d).setAttribute("style", itemStyle(3.3));
-          document.getElementById("dt" + t + "_" + d).setAttribute("style",
-            "right:" + px(2) + ";bottom:" + px(2) + ";" + sizeStyle(28, 18) + "font-size:" + px(14) + ";");
-        }
-      }
-      // 领取行在「报酬」标题右侧：与标题同高（562..605），右缘与报酬条右缘 1471 对齐
-      applyClaimStyle("left:" + px(800) + ";top:" + px(562) + ";" + sizeStyle(671, 43));
-      document.getElementById("claimLabel").setAttribute("style",
-        "margin-left:" + px(24) + ";" + sizeStyle(330, 30) + "font-size:" + px(20) + ";");
-      document.getElementById("claimWrap").setAttribute("style",
-        (claimState.itemVisible ? "display:flex;" : "display:none;") + sizeStyle(40, 40));
-      document.getElementById("claimItem").setAttribute("style", itemStyle(1.2));
+      setStyle("listEmpty",
+        (emptyVisible ? "display:block;" : "display:none;") + "left:0;top:" + px(40) + ";" + sizeStyle(194, 40) + "font-size:" + px(12) + ";");
+      place("fadeMaskTop", 118, 106, 197, 15);
+      place("fadeMask", 118, 416, 197, 15);
+      setStyle("scrollThumbImg", sizeStyle(12, 12));
+      // 右栏
+      var r = (VIEW && VIEW.list) ? VIEW.list[selectedIdx] : null;
+      var longName = r && r.name && r.name.length > 7;
+      place("rName", 323, 90, 255, 40, longName ? 26 : 34);
+      place("rNameEn", 323, 128, 255, 22, 17);
+      for (var b = 0; b < 3; b++) place("bh" + b, 599 + b * 26, 95, 18, 18);
+      place("rAffNum", 560, 114, 86, 26, 20);
+      var vals = [["rRaceV", 156], ["rWorkV", 184], ["rDimV", 213]];
+      for (var f = 0; f < 3; f++) place(vals[f][0], 360, vals[f][1], 148, 18, 14);
+      place("rDesc", 533, 182, 165, 66, 12);
+      for (var t = 0; t < MAX_TIERS; t++) applyTierStyle(t);
+      applyClaimStyle();
+      updateScrollThumb();
     }
 
-    // ===== 自定义滚动条：分隔笔刷=轨道，同图叠层=滑块（设计稿滚动条.html 双层结构）。
-    // AUI 无可靠 scroll 事件（字节码仅 scrollTop/scrollHeight 属性），用 50ms 轮询+变更检测同步。=====
+    // ===== 自定义滚动条（50ms 轮询 + wheel 即时同步）=====
     var lastScrollKey = "";
     function updateScrollThumb() {
-      var lb = document.getElementById("listBox");
-      var thumb = document.getElementById("scrollThumb");
+      var lb = document.getElementById("listBox"), thumb = document.getElementById("scrollThumb");
       if (!lb || !thumb) return;
       var visible = 0;
       for (var i = 0; i < MAX_CARDS; i++) if (rowState[i].visible) visible++;
-      var contentH = visible > 0 ? visible * 294 - 12 : 0;
-      var viewH = 765;
+      var contentH = visible > 0 ? visible * 45 - 7 : 0;
+      var viewH = 325;
       if (contentH <= viewH) {
-        if (lastScrollKey !== "none") {
-          lastScrollKey = "none";
-          thumb.setAttribute("style", "display:none;");
-        }
+        if (lastScrollKey !== "none") { lastScrollKey = "none"; thumb.setAttribute("style", "display:none;"); }
         return;
       }
       var top = lb.scrollTop || 0;
       var sh = lb.scrollHeight || contentH;
-      // scrollTop/scrollHeight 可能是缩放后像素，用 contentH 量级判别
       var viewS = (sh > contentH * 1.5) ? viewH * pageScale : viewH;
       var maxScroll = Math.max(1, sh - viewS);
       var ratio = Math.min(1, Math.max(0, top / maxScroll));
-      // 滑块=菱形标原比例：显示宽 31 → 高 20（186×118 裁剪），只做平移不拉伸
-      var knobH = 20;
       var key = top + "|" + visible + "|" + pageScale;
       if (key === lastScrollKey) return;
       lastScrollKey = key;
-      thumb.setAttribute("style", "display:block;left:" + px(639) +
-        ";top:" + px(165 + ratio * (viewH - knobH)) + ";" + sizeStyle(31, knobH));
+      thumb.setAttribute("style", "display:block;left:" + px(311.75) + ";top:" + px(103 + ratio * (viewH - 12)) + ";" + sizeStyle(12, 12));
     }
 
-    function setHearts(prefix, n, filled, empty) {
-      for (var k = 0; k < 3; k++) {
-        var img = document.getElementById(prefix + k);
-        if (img) img.setAttribute("src", (k < n) ? filled : empty);
-      }
-    }
-
-    // ===== 左侧列表 =====
+    // ===== 左栏渲染 =====
     function renderList() {
       var arr = VIEW.list || [];
       emptyVisible = arr.length === 0;
-      if (emptyVisible) document.getElementById("listEmpty").textContent = "该维度暂无稀客配置";
       for (var i = 0; i < MAX_CARDS; i++) {
         if (i < arr.length) {
           var r = arr[i];
           rowState[i].visible = true;
-          document.getElementById("ric" + i).setAttribute("src", r.figure);
-          document.getElementById("cname" + i).textContent = r.name;
-          setHearts("rh" + i + "_", r.hearts, "rare_heart_s.png", "rare_heart_s_empty.png");
+          setAttr("ric" + i, "src", r.figure);
+          setText("cname" + i, r.name);
+          setHearts("rh" + i + "_", r.hearts, false);
+          // 报酬预览：300 档（tiers[3]）前两件掉落，数量=max
+          var top = (r.tiers && r.tiers[3] && r.tiers[3].items) ? r.tiers[3].items : [];
+          for (var s = 0; s < 2; s++) {
+            rowState[i].slots[s] = s < top.length;
+            if (s < top.length) {
+              setText("rdi" + i + "_" + s, top[s].item);
+              setText("rdt" + i + "_" + s, "" + (top[s].max != null ? top[s].max : top[s].min));
+            }
+          }
         } else {
           rowState[i].visible = false;
         }
@@ -524,148 +425,131 @@
       updateScrollThumb();
     }
 
-    // ===== 右侧详情 =====
+    // ===== 右栏详情 =====
     function showRight(idx) {
       var r = (VIEW.list || [])[idx];
       if (!r) return;
+      dbg("showRight enter idx=" + idx + " id=" + r.id);
       selectedIdx = idx;
-      for (var i = 0; i < MAX_CARDS; i++) {
-        rowState[i].active = (i === idx);
-      }
-      document.getElementById("rName").textContent = r.name;
-      setHearts("bh", r.hearts, "rare_heart.png", "rare_heart_empty.png");
-      var tiers = r.tiers || [];
-      var maxTh = 0;
-      for (var t = 0; t < tiers.length; t++) {
-        if (tiers[t].threshold != null && tiers[t].threshold > maxTh) maxTh = tiers[t].threshold;
-      }
-      document.getElementById("rAffNum").textContent = "" + r.affection;
-      document.getElementById("rAffMax").textContent = maxTh > 0 ? ("/" + maxTh) : "";
-      document.getElementById("rRaceV").textContent = r.race || "-";
-      document.getElementById("rWorkV").textContent = r.work || "-";
-      document.getElementById("rDimV").textContent = DIM_NAMES[VIEW.dim] || VIEW.dim || "-";
-      document.getElementById("rDesc").textContent = r.desc || "（暂无设定）";
-      document.getElementById("rDesc").scrollTop = 0;
+      for (var i = 0; i < MAX_CARDS; i++) rowState[i].active = (i === idx);
+      setText("rName", r.name);
+      setText("rNameEn", ROMAJI[r.id] || "");
+      setHearts("bh", r.hearts, true);
+      setText("rAffNum", "" + r.affection);
+      setText("rRaceV", r.race || "-");
+      setText("rWorkV", r.work || "-");
+      setText("rDimV", DIM_NAMES[VIEW.dim] || VIEW.dim || "-");
+      setText("rDesc", r.desc || "（暂无设定）");
+      var rd = document.getElementById("rDesc");
+      if (rd) rd.scrollTop = 0;
 
-      // ACTIVE 橙条只给“最高已解锁档”（设计稿样例：79 好感只有 50 档高亮），其余档用普通条。
+      var tiers = r.tiers || [];
       var maxUnlocked = -1;
-      for (var mu = 0; mu < tiers.length; mu++) {
-        if (tiers[mu].threshold != null && r.affection >= tiers[mu].threshold) maxUnlocked = mu;
-      }
+      for (var mu = 0; mu < tiers.length; mu++) if (tiers[mu].threshold != null && r.affection >= tiers[mu].threshold) maxUnlocked = mu;
       for (var tt = 0; tt < MAX_TIERS; tt++) {
         if (tt < tiers.length) {
           var tier = tiers[tt];
           tierState[tt].visible = true;
           tierState[tt].unlocked = (tt === maxUnlocked);
-          setHearts("th" + tt + "_", tier.hearts, "rare_heart.png", "rare_heart_empty.png");
-          document.getElementById("thtxt" + tt).textContent = "好感度达到 " + (tier.threshold != null ? tier.threshold : 0);
+          setHearts("th" + tt + "_", tier.hearts, false);
+          setText("thtxt" + tt, "好感度达到 " + (tier.threshold != null ? tier.threshold : 0));
           var items = tier.items || [];
+          tierState[tt].count = Math.min(MAX_DROPS, items.length);
           for (var k = 0; k < MAX_DROPS; k++) {
             dropState[tt][k] = k < items.length;
             if (k < items.length) {
-              document.getElementById("di" + tt + "_" + k).textContent = items[k].item;
-              // 徽章只示保底数量（"xN"）：区间写法 "xN-M" 在 28px 徽章里会被裁成拖尾减号。
-              var cnt = "x" + items[k].min;
-              document.getElementById("dt" + tt + "_" + k).textContent = cnt;
+              setText("di" + tt + "_" + k, items[k].item);
+              setText("dt" + tt + "_" + k, "" + (items[k].max != null ? items[k].max : items[k].min));
             }
           }
         } else {
           tierState[tt].visible = false;
         }
       }
-      // 专属饰品领取行：已领取 > 可领取（好感度≥阈值）> 未达标灰显
       var rewardTh = r.rewardThreshold != null ? r.rewardThreshold : 300;
       claimState.visible = true;
       claimState.mode = (r.claimed === true || r.claimed === 1) ? 2 : (r.affection >= rewardTh ? 1 : 0);
       claimState.itemVisible = claimState.mode !== 2;
-      document.getElementById("claimLabel").textContent =
-        claimState.mode === 2 ? "已领取" : ("好感度达到" + rewardTh + "时可领取：");
-      document.getElementById("claimItem").textContent = r.reward || "minecraft:nether_star";
+      setText("claimItem", r.reward || "minecraft:nether_star");
       layoutPage();
+      dbg("showRight done idx=" + idx);
     }
 
-    // ===== 启动 =====
     function onResize() {
-      if (!document.getElementById("rareStage")) {
-        window.removeEventListener("resize", onResize);
-        return;
-      }
+      if (!pageLive()) { window.removeEventListener("resize", onResize); return; }
       layoutPage();
     }
 
     function boot() {
-      var closeBtn = document.getElementById("closeBtn");
-      if (closeBtn) {
-        closeBtn.addEventListener("click", function () {
-          try { ApricityUIRef.closeScreen(); } catch (e) {}
-        });
+      if (BOOTED) return;
+      BOOTED = true;
+      try { bootInner(); } catch (err) {
+        dbg("BOOT THROW err=" + err + (err && err.stack ? " stack=" + err.stack : ""));
       }
-      document.getElementById("characterTab").addEventListener("click", function () {
+    }
+    function bootInner() {
+      var missing = [];
+      ["stage", "paper", "closeBtn", "listBox", "listEmpty", "scrollThumb", "row0", "row9", "tier0", "claimRow", "rName", "rDesc"].forEach(function (id) {
+        if (!document.getElementById(id)) missing.push(id);
+      });
+      dbg("boot start elements=" + document.getElementsByTagName("*").length + (missing.length ? " MISSING=" + missing.join(",") : " all-critical-present"));
+      diagInput();
+      diagHeartbeat();
+      bind("closeBtn", "click", function () { try { ApricityUIRef.closeScreen(); } catch (e) {} });
+      bind("characterTab", "click", function () {
         var player = McClient.getInstance().player;
         if (player) player.sendData("pf_character_gallery_open", {});
       });
       for (var tk = 0; tk < TABS.length; tk++) {
-        (function (kk) {
-          var el = document.getElementById(TABS[kk].id);
-          if (!el) return;
-          el.addEventListener("mouseenter", function () { hoverTab(kk, true); });
-          el.addEventListener("mouseleave", function () { hoverTab(kk, false); });
+        (function (k) {
+          bind(TABS[k].id, "mouseenter", function () { hoverTab(k, true); });
+          bind(TABS[k].id, "mouseleave", function () { hoverTab(k, false); });
         })(tk);
       }
       for (var i = 0; i < MAX_CARDS; i++) {
         (function (idx) {
-          var row = document.getElementById("row" + idx);
-          if (!row) return;
-          row.addEventListener("click", function () {
-            if (VIEW && idx < (VIEW.list || []).length) {
-              settleRow(idx);
-              showRight(idx);
-            }
-          });
-          // 悬浮小幅上移（AUI 无 transition，直接落位）
-          row.addEventListener("mouseenter", function () { rowState[idx].lift = true; applyRowStyle(idx); });
-          row.addEventListener("mouseleave", function () { rowState[idx].lift = false; applyRowStyle(idx); });
+          bind("row" + idx, "click", function () { if (VIEW && idx < (VIEW.list || []).length) showRight(idx); });
+          bind("row" + idx, "mouseenter", function () { rowState[idx].lift = true; applyRowStyle(idx); });
+          bind("row" + idx, "mouseleave", function () { rowState[idx].lift = false; applyRowStyle(idx); });
         })(i);
       }
-      var claimEl = document.getElementById("claimRow");
-      if (claimEl) {
-        claimEl.addEventListener("click", function () {
-          if (!VIEW || claimState.mode !== 1) return;
-          var r = (VIEW.list || [])[selectedIdx];
-          if (!r) return;
-          var player = McClient.getInstance().player;
-          if (!player) return;
-          player.sendData("pf_rare_affection_claim", { rareId: r.id });
-          // 服务端仅发物品；页面本地把本行切到「已领取」，不整页刷新、无其它动作
-          claimState.mode = 2;
-          claimState.itemVisible = false;
-          document.getElementById("claimLabel").textContent = "已领取";
-          layoutPage();
-        });
-        claimEl.addEventListener("mouseenter", function () { hoverClaim(true); });
-        claimEl.addEventListener("mouseleave", function () { hoverClaim(false); });
-      }
+      bind("claimRow", "click", function () {
+        if (!VIEW || claimState.mode !== 1) return;
+        var r = (VIEW.list || [])[selectedIdx];
+        if (!r) return;
+        var player = McClient.getInstance().player;
+        if (!player) return;
+        player.sendData("pf_rare_affection_claim", { rareId: r.id });
+        // 服务端仅发物品；页面本地切「已领取」，不整页刷新、无其它动作
+        claimState.mode = 2;
+        claimState.itemVisible = false;
+        layoutPage();
+      });
       window.addEventListener("resize", onResize);
-      document.addEventListener("unload", function () {
+      // AUI 的 removed() 只在 body 上派发不冒泡的 unload，挂 document 收不到
+      document.body.addEventListener("unload", function () {
+        dbg("unload fired");
+        pageAlive = false;
         window.removeEventListener("resize", onResize);
         if (scrollPoll) clearInterval(scrollPoll);
+        if (DIAG.hb) clearInterval(DIAG.hb);
+        for (var k = 0; k < tabTw.length; k++) if (tabTw[k]) clearInterval(tabTw[k]);
       });
-      scrollPoll = setInterval(updateScrollThumb, 50);
-      // wheel 即时同步：消除 50ms 轮询滞后造成的跳变/闪烁观感
-      var lbEl = document.getElementById("listBox");
-      if (lbEl) lbEl.addEventListener("wheel", function () { updateScrollThumb(); });
+      scrollPoll = setInterval(function () {
+        if (!pageLive()) { clearInterval(scrollPoll); return; }
+        updateScrollThumb();
+      }, 50);
+      bind("listBox", "wheel", function () { updateScrollThumb(); });
       layoutPage();
       playEntry();
       attempt(0);
+      dbg("boot done");
     }
 
     function attempt(n) {
       var ok = false;
       try {
-        if (typeof global !== "undefined" && global.pfRareAffectionView) {
-          VIEW = JSON.parse(global.pfRareAffectionView);
-          ok = true;
-        }
+        if (typeof global !== "undefined" && global.pfRareAffectionView) { VIEW = JSON.parse(global.pfRareAffectionView); ok = true; }
       } catch (e) { ok = false; }
       if (ok && VIEW) {
         renderList();
@@ -675,12 +559,13 @@
         setTimeout(function () { attempt(n + 1); }, 50);
       } else {
         emptyVisible = true;
-        document.getElementById("listEmpty").textContent = "未获取到好感度数据，请关闭后重试";
+        setText("listEmpty", "未获取到好感度数据，请关闭后重试");
         layoutPage();
       }
     }
-
     document.addEventListener("DOMContentLoaded", boot);
+    // AUI 未必派发 DOMContentLoaded：eval 末尾兜底直跑，BOOTED 防重入
+    setTimeout(boot, 0);
   </script>
 </body>
 </html>
