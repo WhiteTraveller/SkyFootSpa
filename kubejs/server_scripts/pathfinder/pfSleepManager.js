@@ -46,21 +46,8 @@ function pfNotifyBrokenBedPlayers(level, base) {
 
 // 开始睡眠
 function pfStartSleep(ent, level, bedPos, currTick) {
-    let cx = ent.persistentData.getFloat("pfOriginX")
-    let cz = ent.persistentData.getFloat("pfOriginZ")
-    let time = global.pfEntityData.pfGetTime(ent)
-    let routeStr = global.pfEntityData.pfGetRoute(ent)
-    let routeChars = routeStr.split('')
-    
-    // 计算当前位置
-    for (let k = 0; k < time; k++) {
-        let d = routeChars[k]
-        if (d === 'N') cz -= 1
-        else if (d === 'S') cz += 1
-        else if (d === 'E') cx += 1
-        else if (d === 'W') cz -= 1
-    }
-    
+    let cx = ent.getX()
+    let cz = ent.getZ()
     let entY = ent.getY()
     
     // 保存睡眠前位置
@@ -177,8 +164,35 @@ function pfProcessSleeping(ent, level, currTick) {
     return { shouldWakeUp: shouldWakeUp, sleepDuration: sleepDurationLike }
 }
 
-// 执行起床
+// 只在床边找站立点。Y 取地面上表面，并补偿地毯厚度；不能把跳跃中的高度原样带回离店。
+function pfStandBesideBed(ent, level, bed) {
+    let previous = global.pfEntityData.pfGetBeforeSleepPos(ent)
+    let offsets = [[0,-1],[-1,0],[1,0],[-1,1],[1,1],[0,2],[-1,-1],[1,-1],[-1,2],[1,2]]
+    let candidates = [{ x: Math.floor(previous.x), z: Math.floor(previous.z) }]
+    for (let i = 0; i < offsets.length; i++) {
+        candidates.push({ x: bed.blockX + offsets[i][0], z: bed.blockZ + offsets[i][1] })
+    }
+    for (let i = 0; i < candidates.length; i++) {
+        let x = candidates[i].x + 0.5
+        let z = candidates[i].z + 0.5
+        let y = bed.blockY
+        if (Math.abs(x - bed.blockX - 0.5) > 2 || Math.abs(z - bed.blockZ - 0.5) > 2) continue
+        let block = '' + level.getBlock(candidates[i].x, y, candidates[i].z).id
+        if (block.indexOf('_bed') >= 0) continue
+        if (/^minecraft:.*_carpet$/.test(block)) y += 1 / 16
+        let body = new AABB.of(x - 0.31, y, z - 0.31, x + 0.31, y + 1.8, z + 0.31)
+        let floor = new AABB.of(x - 0.2, y - 0.1, z - 0.2, x + 0.2, y, z + 0.2)
+        if (!level.noCollision(ent, body) || level.noCollision(ent, floor)) continue
+        ent.setPositionAndRotation(x, y, z, 0, 0)
+        ent.setOnGround(true)
+        return true
+    }
+    return false
+}
+
+// 正常结算、羽毛及 Boss 失败共用同一出口。
 function pfWakeUp(ent, level) {
+    if (!ent.isAlive() || global.pfEntityData.pfGetPhase(ent) !== 3) return
     let bedPos = global.pfEntityData.pfGetBedInfo(ent)
     let uuid = "" + ent.getUuid()
     
@@ -193,93 +207,25 @@ function pfWakeUp(ent, level) {
     server.runCommandSilent("data remove entity " + uuid + " SleepingY")
     server.runCommandSilent("data remove entity " + uuid + " SleepingZ")
     
-    // 计算下床位置
-    let fromQueueWait = global.pfEntityData.pfIsFromQueueWait(ent)
-    let bsx, bsy, bsz
-    
-    if (fromQueueWait) {
-        // 从固定排队区等待后躺床，查找床位周围的红色地毯
-        let redCarpetPos = null
-        for (let dx = -2; dx <= 2 && redCarpetPos === null; dx++) {
-            for (let dz = -2; dz <= 2 && redCarpetPos === null; dz++) {
-                if (dx === 0 && dz === 0) continue
-                let checkX = bedPos.blockX + dx
-                let checkZ = bedPos.blockZ + dz
-                let checkBlock = level.getBlock(checkX, bedPos.blockY, checkZ)
-                if (checkBlock.id == "minecraft:red_carpet") {
-                    redCarpetPos = { x: checkX + 0.5, z: checkZ + 0.5 }
-                }
-            }
-        }
-        
-        if (redCarpetPos !== null) {
-            bsx = redCarpetPos.x
-            bsy = bedPos.blockY
-            bsz = redCarpetPos.z
-            console.log("[PF-SLEEP] 从排队区等待后下床，定位到红色地毯: (" + bsx.toFixed(1) + "," + bsz.toFixed(1) + ")")
-        } else {
-            let beforePos = global.pfEntityData.pfGetBeforeSleepPos(ent)
-            bsx = beforePos.x
-            bsy = beforePos.y
-            bsz = beforePos.z
-            console.log("[PF-SLEEP] 未找到床位旁红色地毯，使用原位置")
-        }
-        global.pfEntityData.pfSetFromQueueWait(ent, false)
-    } else {
-        let beforePos = global.pfEntityData.pfGetBeforeSleepPos(ent)
-        bsx = beforePos.x
-        bsy = beforePos.y
-        bsz = beforePos.z
-    }
-    
-    global.pfEntityData.pfSetSleepStartTick(ent, 0)
-    global.pfEntityData.pfSetClearSleepTick(ent, 10)
-    
-    // 清理秒驱动字段（与 pfResetSleepSubTick 对应）
-    ent.persistentData.putInt("pfSleepSubTick", 0)
-    ent.persistentData.putInt("pfSleepSeconds", 0)
-    ent.persistentData.putInt("pfSleepInitTicks", 0)
-    
-    ent.setPositionAndRotation(bsx, bsy, bsz, 0, 0)
-    global.pfEntityData.pfSetPhase(ent, 2)
-
-    // 释放顾客占用的店铺床位。
-    if (bedPos && global.pfShopManager && global.pfShopManager.pfShopReleaseBed) {
-        let bx = ent.persistentData.getInt("pfShopBaseX") | 0
-        let by = ent.persistentData.getInt("pfShopBaseY") | 0
-        let bz = ent.persistentData.getInt("pfShopBaseZ") | 0
-        global.pfShopManager.pfShopReleaseBed(level, bx, by, bz,
-            global.pfBedManager.pfBedKey(bedPos), uuid)
-    }
-    ent.persistentData.putString("pfBedOwnerUuid", "")
-    
-    // 根据下床位置更新 pfTime
-    let routeStr = global.pfEntityData.pfGetRoute(ent)
-    let routeChars = routeStr.split('')
-    let origin = global.pfEntityData.pfGetOrigin(ent)
-    let bestTime = 0
-    let bestDist = 9999
-    
-    for (let t = 0; t <= routeChars.length; t++) {
-        let px = origin.x, pz = origin.z
-        for (let k = 0; k < t; k++) {
-            let d = routeChars[k]
-            if (d === 'N') pz -= 1
-            else if (d === 'S') pz += 1
-            else if (d === 'E') px += 1
-            else if (d === 'W') px -= 1
-        }
-        let dist = Math.sqrt((px - bsx) * (px - bsx) + (pz - bsz) * (pz - bsz))
-        if (dist < bestDist) {
-            bestDist = dist
-            bestTime = t
-        }
-    }
-    
-    global.pfEntityData.pfSetTime(ent, bestTime)
-    global.pfEntityData.pfSetSubStep(ent, 0)
-    
-    console.log("[PF-SLEEP] 离开床，继续行走 at (" + bsx.toFixed(1) + "," + bsz.toFixed(1) + ") 更新路径进度 time=" + bestTime)
+    let data = global.pfEntityData
+    let pd = ent.persistentData
+    let base = pfGetCustomerShopBase(ent)
+    data.pfSetSleepStartTick(ent, 0)
+    pfResetSleepSubTick(ent)
+    data.pfSetPhase(ent, 2)
+    global.pfShopManager.pfShopReleaseBed(level, base.x, base.y, base.z,
+        global.pfBedManager.pfBedKey(bedPos), uuid)
+    pd.putString('pfBedOwnerUuid', '')
+    pd.putInt('pfNavStage', 3)
+    pd.putInt('pfCrossed', 0)
+    global.pfLive.resetRun(uuid)
+    let standing = pfStandBesideBed(ent, level, bedPos)
+    ent.setNoGravity(false)
+    ent.setNoAi(!standing)
+    pd.putInt('pfExitPending', standing ? 3 : 0)
+    pd.putInt('pfExitBlocked', standing ? 0 : 1)
+    pd.putInt('pfExitTicks', standing ? -1 : 100)
+    console.log('[PF-LIVE] 已下床释放 ' + uuid + ' 站位=' + standing)
 }
 
 // 床因任意原因被破坏或移动时的异常送客。

@@ -103,95 +103,32 @@ BlockEvents.rightClicked("kubejs:pathfinder_block", event => {
     let baseY = blockPos.getY() | 0
     let baseZ = blockPos.getZ() | 0
 
-    // 扫描区域
-    let pfMap = []
-    let finishSet = new Set()
-    for (let dx = -global.pfConstants.GRID_HALF; dx <= global.pfConstants.GRID_HALF; dx++) {
-        for (let dz = -global.pfConstants.GRID_HALF; dz <= global.pfConstants.GRID_HALF; dz++) {
-            let wx = baseX + dx
-            let wz = baseZ + dz
-            let block = level.getBlock(wx, baseY, wz)
-            let idx = (wx - (baseX - global.pfConstants.GRID_HALF)) + (wz - (baseZ - global.pfConstants.GRID_HALF)) * global.pfConstants.GRID_W
-            if (block.id == "minecraft:red_carpet") {
-                pfMap[idx] = 0
-            } else if (block.id == "minecraft:blue_carpet") {
-                // 蓝色地毯已取消路径与排队功能，视为不可通行。
-                pfMap[idx] = -1
-            } else if (block.id == "minecraft:yellow_carpet") {
-                pfMap[idx] = 0
-                finishSet.add(idx)
-            } else {
-                pfMap[idx] = -1
-            }
-        }
-    }
-
-    let startIdx = global.pfConstants.GRID_HALF + global.pfConstants.GRID_HALF * global.pfConstants.GRID_W
-
-    if (finishSet.size === 0) {
-        player.setStatusMessage("§c范围内未找到黄色地毯（终点）！")
+    let generator = level.getBlockEntity(blockPos)
+    if (!generator || !global.pfShopManager.pfShopAnchor(generator)) {
+        player.tell('§c生成器已偏离绑定坐标，请恢复原位。')
         return
     }
-
-    let result = global.pfPathfinding.pfBfs(startIdx, finishSet, pfMap, [])
-    if (result === -1) {
-        player.setStatusMessage("§c无法到达终点，请检查红地毯是否连通到黄色地毯！")
-        return
-    }
-    console.log("[PF] 路径=" + result[0] + " 长度=" + result[0].length)
-
-    // 按路径顺序扫描合法床位；第一张床所在的路径地毯作为固定排队区。
-    let routeBeds = global.pfBedManager.pfScanBedsAlongRoute(
-        level, result[0], baseX + 0.5, baseY, baseZ + 0.5)
-    if (routeBeds.length === 0) {
-        player.tell("§c至少得有一张符合规则的床")
-        return
-    }
-    let queuePos = {
-        x: routeBeds[0].queueX,
-        z: routeBeds[0].queueZ
-    }
-    // 如果第一张床紧邻寻路触发器，不使用触发器所在格，改用路径上的第一块地毯。
-    if (queuePos.x === baseX + 0.5 && queuePos.z === baseZ + 0.5 && result[0].length > 0) {
-        let firstDirection = result[0].charAt(0)
-        let firstX = baseX
-        let firstZ = baseZ
-        if (firstDirection === 'N') firstZ -= 1
-        else if (firstDirection === 'S') firstZ += 1
-        else if (firstDirection === 'E') firstX += 1
-        else if (firstDirection === 'W') firstX -= 1
-        queuePos = { x: firstX + 0.5, z: firstZ + 0.5 }
-    }
-    console.log("[PF] 固定排队区位置: (" + queuePos.x + "," + queuePos.z + ")")
-
-    // Voucher 分支：消耗凭证，立即生成指定类别顾客，不改变 shop 状态
-    if (voucherCategory) {
-        if (!global.pfVoucherManager || typeof global.pfVoucherManager.pfSpawnVoucherCustomer !== 'function') {
+    if (voucherCategory || bossDef) {
+        if (voucherCategory && (!global.pfVoucherManager || typeof global.pfVoucherManager.pfSpawnVoucherCustomer !== 'function')) {
             player.tell("§c[预约] 管理模块未加载！")
             return
         }
-        if (!player.isCreative() && mainHand && mainHand.getCount() > 0) {
-            mainHand.setCount(mainHand.getCount() - 1)
-        }
-        global.pfVoucherManager.pfSpawnVoucherCustomer(player, level, baseX, baseY, baseZ, result[0], queuePos, voucherCategory)
-        return
-    }
-
-    // Boss 分支：消耗触发物品，召唤 boss，不改变 shop 状态
-    if (bossDef) {
-        if (!player.isCreative() && mainHand && mainHand.getCount() > 0) {
-            mainHand.setCount(mainHand.getCount() - 1)
-        }
-        if (global.pfBossManager && typeof global.pfBossManager.pfSpawnBossOnRoute === 'function') {
-            global.pfBossManager.pfSpawnBossOnRoute(player, level, baseX, baseY, baseZ, result[0], queuePos, bossDef)
-        } else {
+        if (bossDef && (!global.pfBossManager || typeof global.pfBossManager.pfSpawnBossOnRoute !== 'function')) {
             player.tell("§c[Boss] 管理模块未加载！")
+            return
         }
+        let walker = voucherCategory
+            ? global.pfVoucherManager.pfSpawnVoucherCustomer(player, level, baseX, baseY, baseZ, voucherCategory)
+            : global.pfBossManager.pfSpawnBossOnRoute(player, level, baseX, baseY, baseZ, bossDef)
+        if (walker && !player.isCreative()) mainHand.setCount(mainHand.getCount() - 1)
         return
     }
-
-    // 开店：保存路线数据，启动定时生成顾客
-    global.pfShopManager.pfOpenShop(player, level, baseX, baseY, baseZ, result[0], queuePos)
+    let end = global.pfNavigation.point(global.pfShopLayout.destroyer, [baseX, baseY, baseZ])
+    if (level.getBlock(end.x, end.y, end.z).id != 'minecraft:yellow_carpet') {
+        player.tell('§c缺少黄色地毯销毁器 ' + [end.x, end.y, end.z].join(','))
+        return
+    }
+    global.pfShopManager.pfOpenShop(player, level, baseX, baseY, baseZ)
 })
 
 console.log("[PF-BLOCK] 方块事件处理器已加载")
