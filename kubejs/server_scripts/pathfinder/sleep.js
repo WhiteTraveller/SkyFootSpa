@@ -133,7 +133,8 @@ global.pfShouldWakeUp = function (entity, level, bedPos, sleepDuration) {
                     global.pfBossManager.pfBossFail(entity, level, 'satisfaction')
                     return false
                 }
-                // 达标 → 挑战成功，提示后继续走下方通用结算
+                // 挑战已经成功，即使操作者离线或离店途中关店，也不能再退邀请函。
+                entity.persistentData.putString('pfBossPendingTicket', '')
                 try {
                     let actionUuid = '' + nbt.getString('pfActionPlayerUuid')
                     let winPlayer = actionUuid ? level.getPlayerByUUID(actionUuid) : null

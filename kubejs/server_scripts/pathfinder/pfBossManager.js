@@ -5,32 +5,24 @@
 // 入口：pfBlockHandler.js 在检测到玩家手持 boss triggerItem 时，
 // 调用 pfSpawnBossOnRoute 生成单个 boss 顾客。
 // Boss 触发不会改变 pfShopState.isOpen 状态；
-// 若 shop 已开，boss 会注册到 spawnedEntities，统一随关店清理。
+// 生成器统一登记 Boss，营业时随关店清理。
 // ============================================================
 
-function pfSpawnBossOnRoute(player, level, baseX, baseY, baseZ, routeStr, queuePos, bossDef) {
+function pfSpawnBossOnRoute(player, level, baseX, baseY, baseZ, bossDef) {
     if (!bossDef) return
     try {
         // 走 pfEntitySpawner 主流程，通过 bossDef 参数走 boss 分支
         // （需求范围随机 + pfBossId 写入 persistentData）
         let walker = global.pfEntitySpawner.pfSpawnWalker(
-            level, baseX, baseY, baseZ, routeStr, queuePos, player, bossDef.model, bossDef
+            level, baseX, baseY, baseZ, player, bossDef.model, bossDef
         )
+        if (!walker) return null
 
         // Boss 不参与常规顾客类别评价系统（pfShouldWakeUp 里根据 category 判断）
         walker.persistentData.putString('pfCustomerCategory', '')
         // 头顶名牌：显示 Boss 名
         walker.setCustomName(Text.of(bossDef.name || '顾客'))
         walker.setCustomNameVisible(true)
-
-        // 如果 shop 已开，把 boss uuid 纳入统一管理（开店状态持久化在 BlockEntity NBT 中）
-        try {
-            if (global.pfShopManager && typeof global.pfShopManager.pfShopAddSpawnedAt === "function") {
-                global.pfShopManager.pfShopAddSpawnedAt(level, baseX, baseY, baseZ, "" + walker.getUuid())
-            }
-        } catch (e) {
-            console.log("[BOSS] 注册到 shop spawnedUuids 失败: " + e)
-        }
 
         // 提示玩家
         player.tell('§4⚡⚡⚡ ' + bossDef.name + ' §4来了！')
@@ -46,26 +38,51 @@ function pfSpawnBossOnRoute(player, level, baseX, baseY, baseZ, routeStr, queueP
         console.log("[BOSS] 生成 boss=" + bossDef.id +
             ", 玩家=" + player.getName().getString() +
             ", uuid=" + walker.getUuid())
+        return walker
     } catch (e) {
         console.log("[BOSS] 生成失败: " + e)
         player.tell('§c[Boss] 召唤失败：' + e)
     }
 }
 
-// 回查 boss 相关玩家：优先开店召唤者（pfSpawnerPlayerUuid），其次服务操作者（pfActionPlayerUuid）
+// 召唤者可能已换维度。按全服在线列表查找，离线时沿用原来的操作者兜底。
+const PF_BOSS_UUID = Java.loadClass('java.util.UUID')
 function pfBossFindPlayer(ent, level) {
+    let players = level.getServer().getPlayerList()
     let spawnerUuid = '' + ent.persistentData.getString('pfSpawnerPlayerUuid')
-    if (spawnerUuid && spawnerUuid.length > 0) {
-        try { let p = level.getPlayerByUUID(spawnerUuid); if (p) return p } catch (e) {}
-    }
+    let spawner = spawnerUuid ? players.getPlayer(PF_BOSS_UUID.fromString(spawnerUuid)) : null
+    if (spawner) return spawner
     let item = ent.getMainHandItem()
     if (item && item.id === global.pfConstants.SYNC_ITEM_ID && item.nbt) {
         let actionUuid = '' + item.nbt.getString('pfActionPlayerUuid')
-        if (actionUuid && actionUuid.length > 0) {
-            try { let p = level.getPlayerByUUID(actionUuid); if (p) return p } catch (e) {}
-        }
+        if (actionUuid) return players.getPlayer(PF_BOSS_UUID.fromString(actionUuid))
     }
     return null
+}
+
+// 挑战成功或已退过券时记录为空。清场、拆床、离店和实体移除事件可重复进入。
+function pfRefundTicket(ent, level, reason) {
+    let pd = ent.persistentData
+    let ticket = '' + pd.getString('pfBossPendingTicket')
+    if (!ticket) return
+    let target = pfBossFindPlayer(ent, level)
+    pd.putString('pfBossPendingTicket', '')
+    try {
+        if (target) {
+            target.give(Item.of(ticket))
+        } else {
+            // 使用实体所在维度，避免旧地狱的邀请函掉在主世界。
+            let cmd = 'execute in ' + global.pfShopManager.pfDimId(level) + ' run summon item ' +
+                ent.x + ' ' + (ent.y + 1) + ' ' + ent.z + ' {Item:{id:"' + ticket + '",Count:1b}}'
+            if (!level.getServer().runCommandSilent(cmd)) throw Error('邀请函掉落失败')
+        }
+    } catch (e) {
+        pd.putString('pfBossPendingTicket', ticket)
+        console.log('[BOSS] 返券失败 uuid=' + ent.getUuid() + ' ' + e)
+        return
+    }
+    console.log('[BOSS] 已返还邀请函 uuid=' + ent.getUuid() + ' item=' + ticket + ' reason=' + reason)
+    if (target) target.tell('§e[Boss] ' + reason + '，邀请函已返还。')
 }
 
 // Boss 挑战失败：自动下床（不结算、不发奖励），返还召唤券并提示。
@@ -77,26 +94,19 @@ function pfBossFail(ent, level, reason) {
     ent.persistentData.putInt('pfBossFailed', 1)
 
     let bossId = '' + ent.persistentData.getString('pfBossId')
-    let bossDef = (global.bossRegister && global.bossRegister.byId) ? global.bossRegister.byId[bossId] : null
     console.log('[BOSS] 挑战失败 uuid=' + ent.getUuid() + ' boss=' + bossId + ' reason=' + reason)
 
-    // 下床：与羽毛送客一致，恢复路线继续行走，不结算
+    // 下床：与羽毛送客一致，从右门离店，不结算
     global.pfSleepManager.pfWakeUp(ent, level)
 
-    // 返还召唤券：玩家在线则直接给予，离线则掉落在顾客位置避免丢失
-    let target = pfBossFindPlayer(ent, level)
-    if (bossDef && bossDef.triggerItemId) {
-        if (target) {
-            target.give(Item.of(bossDef.triggerItemId))
-        } else {
-            let x = ent.x, y = ent.y + 1, z = ent.z
-            level.getServer().runCommandSilent('summon item ' + x + ' ' + y + ' ' + z + ' {Item:{id:"' + bossDef.triggerItemId + '",Count:1b}}')
-        }
-    }
-    if (target) {
-        let reasonText = reason === 'timeout' ? '时间耗尽' : '满意度未达标'
-        let bossName = bossDef ? bossDef.name : 'Boss'
-        target.tell('§c' + bossName + ' §c挑战失败（' + reasonText + '）！§7召唤券已返还。')
+    let bossDef = global.bossRegister && global.bossRegister.byId ? global.bossRegister.byId[bossId] : null
+    let reasonText = reason === 'timeout' ? '时间耗尽' : '满意度未达标'
+    let message = '§c' + (bossDef ? bossDef.name : 'Boss') + ' §c挑战失败（' + reasonText + '）'
+    if (ent.persistentData.getString('pfBossPendingTicket')) {
+        pfRefundTicket(ent, level, message)
+    } else {
+        let target = pfBossFindPlayer(ent, level)
+        if (target) target.tell(message)
     }
     try {
         level.spawnParticles('minecraft:angry_villager', false, ent.x, ent.y + 1, ent.z, 0.6, 0.8, 0.6, 20, 0.05)
@@ -121,6 +131,7 @@ function pfBossGrantAdvancement(level, bossId, player) {
 // ===== 导出到全局 =====
 global.pfBossManager = {
     pfSpawnBossOnRoute: pfSpawnBossOnRoute,
+    pfRefundTicket: pfRefundTicket,
     pfBossFail: pfBossFail,
     pfBossGrantAdvancement: pfBossGrantAdvancement
 }

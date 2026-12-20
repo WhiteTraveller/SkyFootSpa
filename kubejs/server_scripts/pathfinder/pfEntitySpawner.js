@@ -7,37 +7,59 @@
 // 生成寻路实体
 // customerCategory: 可选，顾客种族key（用于需求范围配置）
 // rareDef: 可选，稀客定义（global.pfCustomerTypes.PF_RARE_BY_DIMENSION 池内对象），应用稀客需求倍率并写入 pfRareId
-function pfSpawnWalker(level, baseX, baseY, baseZ, routeStr, queuePos, player, modelOverride, bossDef, silent, customerCategory, rareDef) {
+function pfSpawnIssue(be, player, silent, why) {
+    let last = '' + be.persistentData.getString('pfSpawnIssue')
+    if (player && (!silent || last !== why)) {
+        player.tell(why ? '§c[足道屿] ' + why + '，未生成顾客。' : '§a[足道屿] 通道恢复，继续营业。')
+    }
+    be.persistentData.putString('pfSpawnIssue', why)
+    return null
+}
+
+function pfSpawnWalker(level, baseX, baseY, baseZ, player, modelOverride, bossDef, silent, customerCategory, rareDef) {
+    let shop = global.pfShopManager
+    let be = shop.pfShopGetBE(level, baseX, baseY, baseZ)
+    if (!be || !shop.pfShopAnchor(be)) return null
+    let base = [baseX, baseY, baseZ]
+    shop.pfShopSetBase(be, baseX, baseY, baseZ)
+    let beds = silent ? global.pfBedManager.pfParseBeds(shop.pfShopGetBedList(be))
+        : shop.pfShopRefreshBeds(level, baseX, baseY, baseZ)
+    let bed = null
+    for (let i = 0; i < beds.length; i++) {
+        if (!beds[i].used) { bed = beds[i]; break }
+    }
+    if (!bed) return pfSpawnIssue(be, player, silent, '无空床')
+    let route = global.pfNavigation.route(bed, base)
+    let end = route[5].pos
+    if (level.getBlock(end.x, end.y, end.z).id != 'minecraft:yellow_carpet') {
+        return pfSpawnIssue(be, player, silent, '销毁器位置缺少黄色地毯')
+    }
     let walker = level.createEntity(global.pfConstants.PF_ENTITY_TYPE)
-    let spawnX = baseX + 0.5
-    let spawnZ = baseZ + 0.5
-    
-    // 设置位置和基础NBT
-    walker.setPositionAndRotation(spawnX, baseY, spawnZ, 0, 0)
-    walker.setNoAi(true)
-    
     // 随机选择模型
     let randomModel = modelOverride || (global.getRandomMaidModel ? global.getRandomMaidModel() : "touhou_little_maid:hakurei_reimu")
     console.log("[PF] 生成女仆，随机模型: " + randomModel)
     
     // 设置NBT
     walker.mergeNbt({
-        NoAI: 1,
-        Invulnerable: 1,
-        PersistenceRequired: 1,
-        NoGravity: 1,
-        DeathLootTable: "entities/empty",
-        ModelId: randomModel
+        NoAI: 0, Invulnerable: 1, PersistenceRequired: 1, NoGravity: 0,
+        DeathLootTable: 'entities/empty', ModelId: randomModel
     })
-    walker.spawn()
-    
-    // 初始化persistentData
-    global.pfEntityData.pfSetOrigin(walker, spawnX, spawnZ)
-    global.pfEntityData.pfSetRoute(walker, routeStr)
-    global.pfEntityData.pfSetPhase(walker, 2)
-    global.pfEntityData.pfSetTime(walker, 0)
-    global.pfEntityData.pfSetSubStep(walker, 0)
-    
+    walker.setNoAi(false)
+    let why = global.pfNavigation.entry(level, walker, route, base)
+    if (why) return pfSpawnIssue(be, player, silent, why)
+    let spawnX = walker.getX()
+    let spawnZ = walker.getZ()
+    let uuid = '' + walker.getUuid()
+    let key = global.pfBedManager.pfBedKey(bed)
+    let data = global.pfEntityData
+    walker.setMainHandItem(Item.of(global.pfConstants.SYNC_ITEM_ID, { pfPhase: 2 }))
+    data.pfSetPhase(walker, 2)
+    data.pfSetBedInfo(walker, bed)
+    walker.persistentData.putString('pfBedOwnerUuid', uuid)
+    walker.persistentData.putInt('pfNativeCustomer', 1)
+    walker.persistentData.putInt('pfNavStage', 0)
+    walker.persistentData.putInt('pfExitTicks', -1)
+
     // 把寻路方块坐标 + 开店玩家 UUID 持久化到实体本身，
     // 用于跨重启后从实体反查触发店铺与玩家上下文
     walker.persistentData.putInt("pfShopBaseX", baseX | 0)
@@ -46,21 +68,6 @@ function pfSpawnWalker(level, baseX, baseY, baseZ, routeStr, queuePos, player, m
     if (player) {
         walker.persistentData.putString("pfSpawnerPlayerUuid", "" + player.getUuid())
     }
-    
-    // 保存开店时确定的固定排队区位置
-    global.pfEntityData.pfSetQueuePos(walker, queuePos.x, queuePos.z)
-    
-    // 顾客出场时刷新店铺统一床位表；未挂靠营业店铺时保留实体本地列表兼容逻辑。
-    let pathBeds = []
-    let shopBe = global.pfShopManager && global.pfShopManager.pfShopGetBE
-        ? global.pfShopManager.pfShopGetBE(level, baseX, baseY, baseZ) : null
-    if (shopBe && global.pfShopManager.pfShopRefreshBeds) {
-        pathBeds = global.pfShopManager.pfShopRefreshBeds(level, baseX, baseY, baseZ, routeStr)
-    } else {
-        pathBeds = global.pfBedManager.pfScanBedsAlongRoute(level, routeStr, spawnX, baseY, spawnZ)
-    }
-    global.pfEntityData.pfSetBedList(walker, global.pfBedManager.pfSerializeBeds(pathBeds))
-    console.log("[PF] 出场时刷新床位数量=" + pathBeds.length)
     
     // 生成需求清单：Boss 按注册的每部位范围随机，普通顾客按种族配置的范围随机
     let demandList
@@ -120,13 +127,30 @@ function pfSpawnWalker(level, baseX, baseY, baseZ, routeStr, queuePos, player, m
             ", 脚趾=" + verifyItem.nbt.getInt('pfDemandJiaozhi') +
             ", 脚心=" + verifyItem.nbt.getInt('pfDemandJiaoxin'))
     } else {
-        console.log("[PF-DATA] 存储验证失败 - 手持物品: " + (verifyItem ? verifyItem.id : "null"))
+        return pfSpawnIssue(be, player, silent, '需求同步物品初始化失败')
     }
     
+    if (!shop.pfShopReserveBed(level, baseX, baseY, baseZ, key, uuid)) {
+        return pfSpawnIssue(be, player, silent, '床位已变化')
+    }
+    let registered = false
+    try {
+        walker.spawn()
+        if (!level.getEntity(walker.getUuid())) return pfSpawnIssue(be, player, silent, '实体加入世界失败')
+        shop.pfShopAddSpawnedUuid(be, uuid)
+        registered = true
+    } finally {
+        if (!registered) {
+            shop.pfShopReleaseBed(level, baseX, baseY, baseZ, key, uuid)
+            if (walker.isAlive()) walker.discard()
+        }
+    }
+    if (silent && be.persistentData.getString('pfSpawnIssue')) pfSpawnIssue(be, player, true, '')
+    console.log('[PF-LIVE] 预订 ' + key + ' uuid=' + uuid)
     level.spawnParticles("minecraft:poof", false, spawnX, baseY + 1, spawnZ, 0.5, 1, 0.5, 50, 0)
     // 自动开店场景传 silent=true，跳过状态栏提示，只保留顾客话语广播
     if (!silent) {
-        player.setStatusMessage("§a寻路开始！路径长度：" + routeStr.length + " 格")
+        player.setStatusMessage('§a顾客已出发，床头 ' + key)
     }
 
     // 顾客生成后向 100 格内玩家广播话语
