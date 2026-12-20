@@ -487,6 +487,33 @@ function setupNetworkHandlers() {
             return
         }
 
+        // 仍允许普通奉茶。符合稀客召唤条件时，先确认能生成再消耗茶水。
+        if (food.rareGuests && food.rareGuests.length > 0) {
+            let shop = global.pfShopManager
+            let pd = targetEntity.persistentData
+            let be = shop.pfShopGetBE(level, pd.getInt('pfShopBaseX'), pd.getInt('pfShopBaseY'), pd.getInt('pfShopBaseZ'))
+            let rareDef = null
+            for (let i = 0; i < food.rareGuests.length && !rareDef; i++) {
+                rareDef = global.pfCustomerTypes.pfRareFind(shop.pfDimId(level), food.rareGuests[i])
+            }
+            if (!be || !shop.pfShopGetIsOpen(be)) player.tell('§7店铺未开张，稀客不会前来')
+            else if (!rareDef) player.tell('§7这里没有会被这杯茶吸引的稀客')
+            else if (shop.pfShopHasRareOnRoute(level, be, rareDef.id)) player.tell("§d稀客 §e" + rareDef.name + " §d已经在店里了，不会重复出现")
+            else {
+                // 稀客沿用开店玩家的归属和设置，茶水仍由实际奉茶者支付。
+                let ownerId = '' + be.persistentData.getString('pfShopPlayerUuid')
+                let owner = null
+                if (ownerId) {
+                    try {
+                        owner = level.getPlayerByUUID(Java.loadClass('java.util.UUID').fromString(ownerId))
+                    } catch (e) {
+                        console.log('[PF-SHOP] 无法查询店主，稀客改由奉茶玩家召唤 ' + e)
+                    }
+                }
+                if (!shop.pfShopSpawnRare(level, be, rareDef, owner || player, true)) return
+            }
+        }
+
         if (!player.isCreative()) {
             mainHand.setCount(mainHand.getCount() - 1)
             if (food.container) player.give(Item.of(food.container))
@@ -526,34 +553,6 @@ function setupNetworkHandlers() {
         if (repeatHit) player.tell("§6再来一个！§7顾客意犹未尽，还能继续奉茶")
         console.log("[PF-FOOD] 招待 " + heldId + " uuid=" + entityUuid + " 效果=" + effectTexts.join(",") + (repeatHit ? " 再来一个" : ""))
 
-        if (!food.rareGuests || food.rareGuests.length === 0) return
-
-        let shop = global.pfShopManager
-        let bx = targetEntity.persistentData.getInt("pfShopBaseX") | 0
-        let by = targetEntity.persistentData.getInt("pfShopBaseY") | 0
-        let bz = targetEntity.persistentData.getInt("pfShopBaseZ") | 0
-        let be = shop.pfShopGetBE(level, bx, by, bz)
-        if (!be || !shop.pfShopGetIsOpen(be) || !shop.pfShopGetRouteStr(be) || !shop.pfShopGetQueuePos(be)) {
-            player.tell("§7店铺未开张，稀客不会前来")
-            return
-        }
-        let dimId = shop.pfDimId(level)
-        let rareDef = null
-        for (let i = 0; i < food.rareGuests.length && !rareDef; i++) {
-            rareDef = global.pfCustomerTypes.pfRareFind(dimId, food.rareGuests[i])
-        }
-        if (!rareDef) {
-            player.tell("§7这里没有会被这杯茶吸引的稀客")
-            return
-        }
-        if (shop.pfShopHasRareOnRoute(level, be, rareDef.id)) {
-            player.tell("§d稀客 §e" + rareDef.name + " §d已经在店里了，不会重复出现")
-            return
-        }
-        let playerUuid = "" + be.persistentData.getString("pfShopPlayerUuid")
-        let shopPlayer = null
-        try { shopPlayer = playerUuid ? level.getPlayerByUUID(playerUuid) : null } catch (e) { shopPlayer = null }
-        shop.pfShopSpawnRare(level, be, rareDef, shopPlayer || player)
     })
 }
 
