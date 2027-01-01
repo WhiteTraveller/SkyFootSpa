@@ -11,7 +11,9 @@ function pfSyncPhase(entity, phase) {
     if (!item || item.id === 'minecraft:air') {
         item = Item.of(global.pfConstants.SYNC_ITEM_ID, { pfPhase: phase })
     } else {
-        item = item.withNBT({ pfPhase: phase })
+        let nbt = item.nbt || {}
+        nbt.pfPhase = phase
+        item = item.withNBT(nbt)
     }
     entity.setMainHandItem(item)
 }
@@ -23,7 +25,12 @@ function pfSyncBed(entity, bedX, bedY, bedZ, bedYaw) {
     if (!item || item.id === 'minecraft:air') {
         item = Item.of(global.pfConstants.SYNC_ITEM_ID, nbtData)
     } else {
-        item = item.withNBT(nbtData)
+        let nbt = item.nbt || {}
+        nbt.pfBedX = bedX
+        nbt.pfBedY = bedY
+        nbt.pfBedZ = bedZ
+        nbt.pfBedYaw = bedYaw
+        item = item.withNBT(nbt)
     }
     entity.setMainHandItem(item)
 }

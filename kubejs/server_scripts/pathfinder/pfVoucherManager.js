@@ -9,10 +9,10 @@
 //     （perSpawnRandom 类别每次随机，其余用该类固定皮肤 cat.model）
 //   - 调用 pfEntitySpawner.pfSpawnWalker（不传 bossDef）
 //   - 写入 pfCustomerCategory，参与评价系统
-//   - 不改变 pfShopState.isOpen；若已开店则纳入 spawnedEntities 统一清理
+//   - 不改变营业状态，登记由生成器统一完成
 // ============================================================
 
-function pfSpawnVoucherCustomer(player, level, baseX, baseY, baseZ, routeStr, queuePos, voucherKey) {
+function pfSpawnVoucherCustomer(player, level, baseX, baseY, baseZ, voucherKey) {
     if (!global.pfCustomerTypes || !global.pfCustomerTypes.PF_CUSTOMER_TYPES) {
         player.tell("§c[预约] 顾客类型系统未加载")
         return
@@ -51,21 +51,13 @@ function pfSpawnVoucherCustomer(player, level, baseX, baseY, baseZ, routeStr, qu
     // ===== 调用实体生成 =====
     try {
         let walker = global.pfEntitySpawner.pfSpawnWalker(
-            level, baseX, baseY, baseZ, routeStr, queuePos, player, chosenModel, null, false, chosenKey
+            level, baseX, baseY, baseZ, player, chosenModel, null, false, chosenKey
         )
+        if (!walker) return null
         walker.persistentData.putString("pfCustomerCategory", chosenKey)
         // 头顶名牌：显示种族名
         walker.setCustomName(Text.of(chosenCategory.name || '顾客'))
         walker.setCustomNameVisible(true)
-
-        // 已开店则纳入统一管理（开店状态持久化在 pathfinder_block 的 BlockEntity 中）
-        try {
-            if (global.pfShopManager && typeof global.pfShopManager.pfShopAddSpawnedAt === "function") {
-                global.pfShopManager.pfShopAddSpawnedAt(level, baseX, baseY, baseZ, "" + walker.getUuid())
-            }
-        } catch (e) {
-            console.log("[预约] 注册到 shop spawnedUuids 失败: " + e)
-        }
 
         // 反馈
         player.tell("§b✉ 您预约的 §f" + chosenCategory.name + "§b类顾客已到达")
@@ -80,6 +72,7 @@ function pfSpawnVoucherCustomer(player, level, baseX, baseY, baseZ, routeStr, qu
             ", model=" + chosenModel +
             ", player=" + player.getName().getString() +
             ", uuid=" + walker.getUuid())
+        return walker
     } catch (e) {
         console.log("[VOUCHER] 生成失败: " + e)
         player.tell("§c[预约] 召唤失败：" + e)
